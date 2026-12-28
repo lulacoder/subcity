@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as AdminFilesRouteImport } from './routes/admin.files'
 import { Route as AdminSurveysRouteImport } from './routes/admin.surveys'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
@@ -41,6 +42,11 @@ const DirectoryRoute = DirectoryRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminFilesRoute = AdminFilesRouteImport.update({
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/directory': typeof DirectoryRouteWithChildren
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/files': typeof AdminFilesRoute
   '/admin/surveys': typeof AdminSurveysRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/files': typeof AdminFilesRoute
   '/admin/login': typeof AdminLoginRoute
   '/directory/$slug': typeof DirectorySlugRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/directory': typeof DirectoryRouteWithChildren
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/files': typeof AdminFilesRoute
   '/admin/surveys': typeof AdminSurveysRouteWithChildren
   '/admin_/login': typeof AdminLoginRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/directory'
+    | '/admin/feedback'
     | '/admin/files'
     | '/admin/surveys'
     | '/admin/login'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/feedback'
     | '/admin/files'
     | '/admin/login'
     | '/directory/$slug'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/directory'
+    | '/admin/feedback'
     | '/admin/files'
     | '/admin/surveys'
     | '/admin_/login'
@@ -213,6 +225,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/feedback': {
+      id: '/admin/feedback'
+      path: '/feedback'
+      fullPath: '/admin/feedback'
+      preLoaderRoute: typeof AdminFeedbackRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/files': {
@@ -296,6 +315,7 @@ const AdminSurveysRouteWithChildren = AdminSurveysRoute._addFileChildren(
 )
 
 interface AdminRouteChildren {
+  AdminFeedbackRoute: typeof AdminFeedbackRoute
   AdminFilesRoute: typeof AdminFilesRoute
   AdminSurveysRoute: typeof AdminSurveysRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
@@ -303,6 +323,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminFeedbackRoute: AdminFeedbackRoute,
   AdminFilesRoute: AdminFilesRoute,
   AdminSurveysRoute: AdminSurveysRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,

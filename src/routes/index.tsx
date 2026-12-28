@@ -4,11 +4,13 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { BrandLogo } from '@/components/brand-logo'
+import { FeedbackSection } from '@/components/feedback-section'
 import { FeedbackWidget } from '@/components/feedback-widget'
 import { FooterSocialLinks } from '@/components/footer-social-links'
 import { LanguageMenu } from '@/components/language-menu'
 import { LeadershipSection } from '@/components/leadership-section'
 import { ProsperityOverview } from '@/components/prosperity-overview'
+import { feedbackCopy } from '@/lib/feedback-content'
 import { galleryImages, landingCopy } from '@/lib/landing-content'
 import type { Language } from '@/lib/landing-content'
 import '@/home-modern.css'
@@ -123,6 +125,7 @@ function Home() {
     { href: '#leadership', label: ui.leadershipNav },
     { href: '#vision', label: copy.nav.vision },
     { href: '#gallery', label: copy.nav.gallery },
+    { href: '#feedback', label: feedbackCopy[language].nav },
   ]
 
   return (
@@ -300,6 +303,8 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <FeedbackSection language={language} />
 
       <footer className="civic-footer" lang={language}>
         <div className="civic-shell">

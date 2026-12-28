@@ -1,0 +1,127 @@
+.admin-feedback-page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 38px clamp(18px, 3.2vw, 48px) 60px;
+  color: #102a43;
+}
+
+.admin-feedback-header {
+  margin-bottom: 28px;
+}
+
+.admin-feedback-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.admin-feedback-header p {
+  margin: 0;
+  color: #52697e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-feedback-error {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid #f4c6c1;
+  border-radius: 8px;
+  background: #fff3f2;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.admin-feedback-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-feedback-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+  border: 1px solid #dce7ef;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-feedback-row[data-hidden='true'] {
+  background: #f4f7fa;
+}
+
+.admin-feedback-row > div:first-child {
+  min-width: 0;
+}
+
+.admin-feedback-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: #52697e;
+  font-size: 12px;
+}
+
+.admin-feedback-meta strong {
+  color: #102a43;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.admin-feedback-row p {
+  margin: 9px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.admin-feedback-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.admin-feedback-empty {
+  padding: 52px 20px;
+  border: 1px dashed #b9cddd;
+  border-radius: 14px;
+  color: #52697e;
+  text-align: center;
+}
+
+.admin-feedback-empty h2 {
+  margin: 0 0 7px;
+  color: #102a43;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.admin-feedback-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Leaves room for the floating menu button on smaller screens */
+@media (max-width: 960px) {
+  .admin-feedback-page {
+    padding-top: 80px;
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-feedback-row {
+    flex-direction: column;
+    gap: 14px;
+  }
+}

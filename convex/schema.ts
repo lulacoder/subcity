@@ -9,6 +9,14 @@ export const fileKindValidator = v.union(
   v.literal('presentation'),
 )
 
+export const feedbackReactionValidator = v.union(
+  v.literal('like'),
+  v.literal('love'),
+  v.literal('happy'),
+  v.literal('amazed'),
+  v.literal('dislike'),
+)
+
 export const socialLinksValidator = v.object({
   facebook: v.optional(v.string()),
   instagram: v.optional(v.string()),
@@ -57,7 +65,15 @@ export const surveyAnswerValidator = v.object({
 })
 
 export default defineSchema({
+  // A folder without a parent sits at the top level beside unfiled files
+  folders: defineTable({
+    name: v.string(),
+    parentId: v.optional(v.id('folders')),
+    createdBy: v.string(),
+  }).index('by_parentId', ['parentId']),
   files: defineTable({
+    // Files without a folder stay at the top level of the library
+    folderId: v.optional(v.id('folders')),
     storageId: v.id('_storage'),
     name: v.string(),
     originalName: v.string(),
@@ -68,10 +84,25 @@ export default defineSchema({
   })
     .index('by_storageId', ['storageId'])
     .index('by_kind', ['kind'])
+    // eslint-disable-next-line @convex-dev/no-duplicate-indexes -- Folder listings need newest-first order, which the kind index cannot give.
+    .index('by_folderId', ['folderId'])
+    .index('by_folderId_and_kind', ['folderId', 'kind'])
     .searchIndex('search_name', {
       searchField: 'name',
       filterFields: ['kind'],
     }),
+  feedback: defineTable({
+    name: v.string(),
+    rating: v.number(),
+    reaction: v.optional(feedbackReactionValidator),
+    message: v.string(),
+    hidden: v.boolean(),
+  }).index('by_hidden', ['hidden']),
+  // A single row keeps the public average readable without scanning feedback
+  feedbackTotals: defineTable({
+    count: v.number(),
+    ratingSum: v.number(),
+  }),
   areas: defineTable({
     type: areaTypeValidator,
     name: v.string(),

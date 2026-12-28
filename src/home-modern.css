@@ -479,7 +479,7 @@
 
 .civic-section-rail .civic-shell {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .civic-section-rail a {
@@ -822,8 +822,12 @@
     border-left: 0;
   }
 
-  .civic-section-rail a:nth-child(-n + 2) {
+  .civic-section-rail a:nth-child(-n + 4) {
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .civic-section-rail a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .civic-about-grid {
