@@ -60,7 +60,7 @@ const uiCopy: Record<
     footerBody:
       'የአቃቂ ቃሊቲን መረጃ፣ ራዕይ እና የማህበረሰብ ሕይወት በግልጽ እና ተደራሽ መንገድ የሚያቀርብ ይፋዊ የዲጂታል መድረክ።',
     footerExplore: 'ይመልከቱ',
-    footerLocation: 'አቃቂ ቃሊቲ ብልፅግና ፓርቲ (ህ\u2060/\u2060ግ) • አዲስ አበባ',
+    footerLocation: 'አቃቂ ቃሊቲ ክፍለ ከተማ ብልፅግና ፓርቲ (ህ\u2060/\u2060ግ) • አዲስ አበባ',
     copyright: 'መብቱ የተጠበቀ ነው።',
   },
   om: {
@@ -83,7 +83,8 @@ const uiCopy: Record<
     footerBody:
       'Waltajjii dijitaalaa mootummaa odeeffannoo, mul’ata fi jireenya hawaasaa Aqaaqii Qaallittii ifaa fi dhaqqabamaa ta’een dhiyeessu.',
     footerExplore: 'Sakatta’i',
-    footerLocation: 'Paartii Badhaadhinaa Aqaaqii Qaallittii (QU) • Finfinnee',
+    footerLocation:
+      'Paartii Badhaadhinaa Kutaa Magaalaa Aqaaqii Qaallittii (QU) • Finfinnee',
     copyright: 'Mirgi hundi eegamaadha.',
   },
   en: {
@@ -106,7 +107,7 @@ const uiCopy: Record<
     footerBody:
       'The official digital home for clear, accessible information about Akaki Kality, its vision and its community life.',
     footerExplore: 'Explore',
-    footerLocation: 'Akaki Kality Prosperity Party (PR) • Addis Ababa',
+    footerLocation: 'Akaki Kality Sub-City Prosperity Party (PR) • Addis Ababa',
     copyright: 'All rights reserved.',
   },
 }
@@ -172,9 +173,7 @@ function Home() {
           <div className="civic-banner-fallback" lang={language}>
             <div className="civic-banner-spacer" aria-hidden="true" />
             <div>
-              <small>{ui.bannerLabel}</small>
               <strong>{copy.footer}</strong>
-              <span>{ui.brandTagline}</span>
             </div>
             <BrandLogo className="civic-banner-logo" />
           </div>

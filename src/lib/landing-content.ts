@@ -49,7 +49,7 @@ export const landingCopy: Record<Language, LandingCopy> = {
     galleryLabel: 'የአቃቂ ቃሊቲ ገጽታ',
     galleryTitle: 'ቦታዎች፣ ሰዎች እና የጋራ ጊዜያት',
     galleryBody: 'ከክፍለ ከተማው አስተዳደር ግቢና የማህበረሰብ ዝግጅቶች የተወሰዱ ፎቶዎች።',
-    footer: 'አቃቂ ቃሊቲ ብልፅግና ፓርቲ (ህ\u2060/\u2060ግ)',
+    footer: 'አቃቂ ቃሊቲ ክፍለ ከተማ ብልፅግና ፓርቲ (ህ\u2060/\u2060ግ)',
   },
   om: {
     languageName: 'Afaan Oromoo',
@@ -96,7 +96,7 @@ export const landingCopy: Record<Language, LandingCopy> = {
     galleryTitle: 'Iddoowwan, namootaa fi yeroo waliin dabarsine',
     galleryBody:
       'Suuraalee mooraa bulchiinsa kutaa magaalichaa fi sagantaalee hawaasaa irraa fudhataman.',
-    footer: 'Paartii Badhaadhinaa Aqaaqii Qaallittii (QU)',
+    footer: 'Paartii Badhaadhinaa Kutaa Magaalaa Aqaaqii Qaallittii (QU)',
   },
   en: {
     languageName: 'English',
@@ -139,7 +139,7 @@ export const landingCopy: Record<Language, LandingCopy> = {
     galleryTitle: 'Places, people, and shared moments',
     galleryBody:
       'Photographs from the sub-city administration grounds and community events.',
-    footer: 'Akaki Kality Prosperity Party (PR)',
+    footer: 'Akaki Kality Sub-City Prosperity Party (PR)',
   },
 }
 

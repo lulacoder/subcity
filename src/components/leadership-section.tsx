@@ -11,7 +11,7 @@ const leadershipCopy: Record<
 > = {
   am: {
     eyebrow: 'አመራር',
-    title: 'የአቃቂ ቃሊቲ አመራር',
+    title: 'ከፍተኛ የፓርቲ አመራሮች መልዕክት',
     intro: 'የክፍለ ከተማው አመራሮች ሙሉ መልዕክት።',
     messageLabel: 'የአመራር መልዕክት',
   },
@@ -23,7 +23,7 @@ const leadershipCopy: Record<
   },
   en: {
     eyebrow: 'Leadership',
-    title: 'Akaki Kality leadership',
+    title: 'Message from senior party leaders',
     intro: 'The complete messages from the party leaders.',
     messageLabel: 'Leadership message',
   },

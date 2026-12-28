@@ -232,29 +232,12 @@
   text-align: center;
 }
 
-.civic-banner-fallback small {
-  color: var(--civic-gold);
-  font-size: 0.7rem;
-  font-weight: 850;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 .civic-banner-fallback strong {
-  margin-top: 7px;
   color: var(--civic-blue);
   font-family: var(--font-ethiopic), var(--font-heading);
   font-size: clamp(1.55rem, 3.2vw, 2.9rem);
   line-height: 1.15;
   text-wrap: balance;
-}
-
-.civic-banner-fallback > div:nth-child(2) span {
-  margin-top: 8px;
-  color: #607a8f;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
 .civic-banner-logo {
@@ -893,11 +876,6 @@
   .civic-banner-logo {
     width: 54px;
     height: 54px;
-  }
-
-  .civic-banner-fallback small,
-  .civic-banner-fallback > div:nth-child(2) span {
-    display: none;
   }
 
   .civic-banner-fallback strong {
