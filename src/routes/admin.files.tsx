@@ -92,6 +92,13 @@ function FileLibrary() {
     setSearch('')
   }
 
+  // Clear each confirmation after a moment so it never covers the list for long
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(''), 4000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
   const folders = useQuery(api.folders.list, {})
   const folder = folders?.find((item) => item._id === folderParam) ?? null
   const folderMissing = Boolean(folderParam && folders && !folder)
@@ -334,16 +341,20 @@ function FileLibrary() {
       }
       onCopyLink={(file) => void copyLink(file)}
       onDownload={(file) => void download(file)}
+      // Confirm each change once the backend accepts it, and clear the last
+      // confirmation first so a repeated one is announced again
       onRename={async (file, name) => {
+        setNotice('')
         await renameFile({ fileId: file._id, name })
         setNotice('File renamed.')
       }}
       onDelete={async (file) => {
+        setNotice('')
         await removeFile({ fileId: file._id })
         setNotice('File deleted. Its shared link no longer works.')
       }}
-      // Confirm each folder change once the backend accepts it
       onMove={async (file, folderId) => {
+        setNotice('')
         await moveFile({ fileId: file._id, folderId })
         const target = folders?.find((item) => item._id === folderId)
         setNotice(
@@ -351,17 +362,21 @@ function FileLibrary() {
         )
       }}
       onCreateFolder={async (name, parent) => {
+        setNotice('')
         await createFolder({ name, parentId: parent?._id })
         setNotice(`Folder "${name}" created.`)
       }}
       onRenameFolder={async (item, name) => {
+        setNotice('')
         await renameFolder({ folderId: item._id, name })
         setNotice('Folder renamed.')
       }}
       onDeleteFolder={async (item) => {
+        setNotice('')
         await removeFolder({ folderId: item._id })
         setNotice(`Folder "${item.name}" deleted.`)
       }}
+      onDismissError={() => setError('')}
       onLoadMore={() => loadMore(20)}
     />
   )

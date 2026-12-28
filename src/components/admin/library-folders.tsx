@@ -1,4 +1,5 @@
 import {
+  ArrowLeft01Icon,
   Delete02Icon,
   Edit02Icon,
   Folder01Icon,
@@ -8,7 +9,7 @@ import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
 
 import type { Id } from '../../../convex/_generated/dataModel'
-import { Button } from '@/components/ui/button'
+import { RowActions } from '@/components/admin/library-row-actions'
 import { formatDate } from '@/lib/file-format'
 import {
   formatLocation,
@@ -17,7 +18,7 @@ import {
 } from '@/lib/folders'
 import type { Folder } from '@/lib/folders'
 
-// Shows the path to the open folder, with a link back to each level
+// Shows the folders above the open one, with a quick way back up a level
 export function FolderBreadcrumbs({
   folders,
   folder,
@@ -25,23 +26,28 @@ export function FolderBreadcrumbs({
   folders: Folder[]
   folder: Folder
 }) {
-  const trail = getFolderTrail(folders, folder._id)
+  const parents = getFolderTrail(folders, folder._id).slice(0, -1)
+  const parent = parents.at(-1)
 
   return (
     <nav className="files-breadcrumbs" aria-label="Folder path">
+      <Link
+        className="files-back"
+        to="/admin/files"
+        search={parent ? { folder: parent._id } : {}}
+        aria-label={`Back to ${parent?.name ?? LIBRARY_ROOT_LABEL}`}
+      >
+        <HugeiconsIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2} />
+      </Link>
       <Link to="/admin/files" search={{}}>
         {LIBRARY_ROOT_LABEL}
       </Link>
-      {trail.map((item) => (
+      {parents.map((item) => (
         <Fragment key={item._id}>
           <span aria-hidden="true">/</span>
-          {item._id === folder._id ? (
-            <strong aria-current="page">{item.name}</strong>
-          ) : (
-            <Link to="/admin/files" search={{ folder: item._id }}>
-              {item.name}
-            </Link>
-          )}
+          <Link to="/admin/files" search={{ folder: item._id }}>
+            {item.name}
+          </Link>
         </Fragment>
       ))}
     </nav>
@@ -97,7 +103,7 @@ export function FolderRow({
         </span>
         <div>
           <Link
-            className="files-folder-link"
+            className="files-open"
             to="/admin/files"
             search={{ folder: folder._id }}
             onClick={onOpen}
@@ -123,27 +129,18 @@ export function FolderRow({
         </time>
         <small title={folder.createdBy}>{folder.createdBy}</small>
       </span>
-      <div className="files-actions">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onRename}
-          aria-label={`Rename folder ${folder.name}`}
-          title="Rename"
-        >
-          <HugeiconsIcon icon={Edit02Icon} size={17} />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="files-delete-button"
-          onClick={onDelete}
-          aria-label={`Delete folder ${folder.name}`}
-          title="Delete"
-        >
-          <HugeiconsIcon icon={Delete02Icon} size={17} />
-        </Button>
-      </div>
+      <RowActions
+        itemName={folder.name}
+        actions={[
+          { label: 'Rename', icon: Edit02Icon, onSelect: onRename },
+          {
+            label: 'Delete',
+            icon: Delete02Icon,
+            onSelect: onDelete,
+            destructive: true,
+          },
+        ]}
+      />
     </li>
   )
 }

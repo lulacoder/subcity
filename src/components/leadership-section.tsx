@@ -54,8 +54,8 @@ function LeadershipPortrait({
           onError={() => setFailed(true)}
           loading="lazy"
           decoding="async"
-          width={600}
-          height={450}
+          width={1051}
+          height={960}
         />
       )}
       <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
