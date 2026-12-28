@@ -56,7 +56,7 @@ body {
 }
 
 ::selection {
-  background: #be123c;
+  background: var(--civic-blue, #0b6eb8);
   color: #ffffff;
 }
 
