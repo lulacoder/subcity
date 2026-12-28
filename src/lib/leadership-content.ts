@@ -27,7 +27,7 @@ export const leadershipProfiles: Record<
     },
     {
       title: 'የአቃቂ ቃሊቲ ክፍለ ከተማ ብልፅግና ፓርቲ ጽ/ቤት ኃላፊ መልዕክት',
-      name: 'አቶ ተሃድሶ አበባው',
+      name: 'አቶ መለሰ አባተ',
       role: 'የአቃቂ ቃሊቲ ክ/ከተማ ብልፅግና ፓርቲ ጽ/ቤት ኃላፊ',
       paragraphs: [
         'የአቃቂ ቃሊቲ ክፍለ ከተማ ብልፅግና ፓርቲ ጽ/ቤት ህንፃ ግንባታ መጠናቀቁን ምክንያት በማድረግ ለመላው የፓርቲያችን አባላት፣ ለልማት አጋሮቻችን እና ለመላው የክፍለ ከተማው አመራር መዋቅር በሙሉ የተሰማኝን ጥልቅ ደስታ በፓርቲያችን ስም እገልጻለሁ፤ እንኳን ደስ አለችሁ! ይህ ህንፃ የጋራ ጥረታችን ውጤት፤ የእድገታችን ማሳያ እና የጀመርነው የለውጥ ጉዞ አንዱ ማሳያ ነው።',
@@ -56,7 +56,7 @@ export const leadershipProfiles: Record<
     {
       title:
         'Ergaa Itti Gaafatamaa Waajjira Paartii Badhaadhinaa Kutaa Magaalaa Aqaaqii Qaallittii',
-      name: 'Obbo Tahaaddisoo Ababaaw',
+      name: 'Obbo Mallasaa Abaatee',
       role: 'Itti Gaafatamaa Waajjira Paartii Badhaadhinaa Kutaa Magaalaa Aqaaqii Qaallittii',
       paragraphs: [
         'Ijaarsi gamoo Waajjira Paartii Badhaadhinaa Kutaa Magaalaa Aqaaqii Qaallittii xumuramuu isaatiin, miseensota paartii keenyaa hunda, michoota misoomaa fi caasaa hoggansa kutaa magaalichaa maraaf gammachuu guddaa natti dhaga’ame maqaa paartii keenyaatiin nan ibsa. Baga gammaddan! Gamoon kun bu’aa carraaqqii waloo keenyaa, agarsiiftuu guddina keenyaa fi imala jijjiiramaa jalqabne keessaa tokko dha.',
@@ -84,7 +84,7 @@ export const leadershipProfiles: Record<
     {
       title:
         'Message from the Head of the Akaki Kality Prosperity Party (PR) Office',
-      name: 'Ato Tehadiso Abebaw',
+      name: 'Ato Melese Abate',
       role: 'Head of the Akaki Kality Prosperity Party (PR) Office',
       paragraphs: [
         'On the completion of the Akaki Kality Prosperity Party (PR) office building, I express, in the name of our party, the deep joy I feel to all party members, our development partners, and the entire leadership structure. Congratulations! This building is the result of our collective effort, a sign of our growth, and one expression of the journey of change we have begun.',

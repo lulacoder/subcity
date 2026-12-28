@@ -1,6 +1,13 @@
 import { createFileRoute, Navigate } from '@tanstack/react-router'
-import { useConvexAuth, useMutation, usePaginatedQuery } from 'convex/react'
+import {
+  useConvexAuth,
+  useMutation,
+  usePaginatedQuery,
+  useQuery,
+} from 'convex/react'
+import { ConvexError } from 'convex/values'
 import { useDeferredValue, useEffect, useRef, useState } from 'react'
+import { z } from 'zod'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -16,8 +23,17 @@ import {
   validateFile,
 } from '@/lib/file-upload'
 import type { UploadItem } from '@/lib/file-upload'
+import {
+  getChildFolders,
+  isUploadFolderMissing,
+  searchFolders,
+} from '@/lib/folders'
+
+const fileSearch = z.object({ folder: z.string().optional().catch(undefined) })
 
 export const Route = createFileRoute('/admin/files')({
+  // Keeps the open folder in the URL so links and the Back button work
+  validateSearch: (search): { folder?: string } => fileSearch.parse(search),
   component: FileLibraryPage,
 })
 
@@ -53,7 +69,9 @@ function FileLibraryPage() {
   return <FileLibrary key={session.data.user.id} />
 }
 
+// Loads the open folder and connects the library view to the backend
 function FileLibrary() {
+  const { folder: folderParam } = Route.useSearch()
   const [search, setSearch] = useState('')
   const deferredSearch = useDeferredValue(search.trim())
   const [kind, setKind] = useState<FileKind | 'all'>('all')
@@ -67,18 +85,46 @@ function FileLibrary() {
   const [notice, setNotice] = useState('')
   const [downloadingId, setDownloadingId] = useState<Id<'files'> | null>(null)
 
+  // Leave the search results behind when another folder opens
+  const [searchedFolder, setSearchedFolder] = useState(folderParam)
+  if (searchedFolder !== folderParam) {
+    setSearchedFolder(folderParam)
+    setSearch('')
+  }
+
+  const folders = useQuery(api.folders.list, {})
+  const folder = folders?.find((item) => item._id === folderParam) ?? null
+  const folderMissing = Boolean(folderParam && folders && !folder)
+  const searching = Boolean(deferredSearch)
+  // Folders have no file type, so a type filter leaves them out of a search
+  const visibleFolders = !folders
+    ? []
+    : !searching
+      ? getChildFolders(folders, folder?._id ?? null)
+      : kind === 'all'
+        ? searchFolders(folders, deferredSearch)
+        : []
+
   const { results, status, loadMore } = usePaginatedQuery(
     api.files.list,
-    {
-      search: deferredSearch || undefined,
-      kind: kind === 'all' ? undefined : kind,
-    },
+    // Query only once the ID from the URL matches a real folder
+    !folders || folderMissing
+      ? 'skip'
+      : {
+          search: deferredSearch || undefined,
+          kind: kind === 'all' ? undefined : kind,
+          folderId: folder?._id ?? null,
+        },
     { initialNumItems: 20 },
   )
   const generateUploadUrl = useMutation(api.files.generateUploadUrl)
   const saveFile = useMutation(api.files.save)
   const renameFile = useMutation(api.files.rename)
   const removeFile = useMutation(api.files.remove)
+  const moveFile = useMutation(api.files.move)
+  const createFolder = useMutation(api.folders.create)
+  const renameFolder = useMutation(api.folders.rename)
+  const removeFolder = useMutation(api.folders.remove)
   const discardUpload = useMutation(api.files.discardUpload)
 
   useEffect(() => {
@@ -128,7 +174,11 @@ function FileLibrary() {
           pendingStorageIds.current.add(storageId)
           signal.throwIfAborted()
           updateUpload({ ...item, status: 'saving', storageId })
-          await saveFile({ storageId, originalName: item.file.name.trim() })
+          await saveFile({
+            storageId,
+            originalName: item.file.name.trim(),
+            folderId: item.folderId ?? undefined,
+          })
           pendingStorageIds.current.delete(storageId)
           signal.throwIfAborted()
           updateUpload({ ...item, status: 'done' })
@@ -144,9 +194,11 @@ function FileLibrary() {
             status: 'error',
             storageId,
             retryable: true,
-            message: storageId
-              ? 'The upload could not be finished. Retry to save this file.'
-              : fileErrorMessage(uploadError, 'Upload failed. Please retry.'),
+            // The backend explains problems such as a folder that was deleted
+            message:
+              storageId && !(uploadError instanceof ConvexError)
+                ? 'The upload could not be finished. Retry to save this file.'
+                : fileErrorMessage(uploadError, 'Upload failed. Please retry.'),
           })
         }
       }
@@ -183,9 +235,14 @@ function FileLibrary() {
 
   function addFiles(files: File[]) {
     if (uploadLock.current || files.length === 0) return
+    if (!folders || folderMissing) return
     const items = files.map((file): UploadItem => {
       const message = validateFile(file)
-      const base = { id: crypto.randomUUID(), file }
+      const base = {
+        id: crypto.randomUUID(),
+        file,
+        folderId: folder?._id ?? null,
+      }
       return message
         ? {
             ...base,
@@ -240,6 +297,11 @@ function FileLibrary() {
   return (
     <FileLibraryView
       files={results}
+      folders={folders}
+      visibleFolders={visibleFolders}
+      folder={folder}
+      folderMissing={folderMissing}
+      searching={searching}
       status={status}
       search={search}
       kind={kind}
@@ -252,7 +314,14 @@ function FileLibrary() {
       notice={notice}
       downloadingId={downloadingId}
       onUpload={addFiles}
-      onRetry={(item) => void processUploads([item])}
+      // Save into the open folder when the original destination was deleted
+      onRetry={(item) =>
+        void processUploads([
+          isUploadFolderMissing(item, folders)
+            ? { ...item, folderId: folder?._id ?? null }
+            : item,
+        ])
+      }
       onDiscard={(item) => void discard(item)}
       onClearUploads={() =>
         setUploads((current) =>
@@ -272,6 +341,26 @@ function FileLibrary() {
       onDelete={async (file) => {
         await removeFile({ fileId: file._id })
         setNotice('File deleted. Its shared link no longer works.')
+      }}
+      // Confirm each folder change once the backend accepts it
+      onMove={async (file, folderId) => {
+        await moveFile({ fileId: file._id, folderId })
+        const target = folders?.find((item) => item._id === folderId)
+        setNotice(
+          `"${file.name}" moved to ${target ? `"${target.name}"` : 'the top level'}.`,
+        )
+      }}
+      onCreateFolder={async (name, parent) => {
+        await createFolder({ name, parentId: parent?._id })
+        setNotice(`Folder "${name}" created.`)
+      }}
+      onRenameFolder={async (item, name) => {
+        await renameFolder({ folderId: item._id, name })
+        setNotice('Folder renamed.')
+      }}
+      onDeleteFolder={async (item) => {
+        await removeFolder({ folderId: item._id })
+        setNotice(`Folder "${item.name}" deleted.`)
       }}
       onLoadMore={() => loadMore(20)}
     />

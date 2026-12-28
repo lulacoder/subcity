@@ -11,6 +11,8 @@ import {
 export type UploadItem = {
   id: string
   file: File
+  // The folder that was open when the file was added, kept for retries
+  folderId: Id<'folders'> | null
 } & (
   | { status: 'waiting' }
   | { status: 'uploading'; progress: number }

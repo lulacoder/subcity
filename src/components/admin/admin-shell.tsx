@@ -1,5 +1,6 @@
 import {
   AccountSetting01Icon,
+  Comment01Icon,
   Folder01Icon,
   Link01Icon,
   Logout01Icon,
@@ -60,6 +61,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     location.pathname.startsWith('/admin/areas')
   const surveysActive = location.pathname.startsWith('/admin/surveys')
   const filesActive = location.pathname.startsWith('/admin/files')
+  const feedbackActive = location.pathname.startsWith('/admin/feedback')
 
   async function confirmLogout() {
     setLoggingOut(true)
@@ -133,6 +135,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <HugeiconsIcon icon={Folder01Icon} size={18} />
               <span>Files</span>
             </Link>
+            <Link
+              to="/admin/feedback"
+              data-active={feedbackActive}
+              onClick={() => setNavOpen(false)}
+            >
+              <HugeiconsIcon icon={Comment01Icon} size={18} />
+              <span>Feedback</span>
+            </Link>
             <button type="button" onClick={() => setPasswordOpen(true)}>
               <HugeiconsIcon icon={AccountSetting01Icon} size={18} />
               <span>Change password</span>
@@ -179,7 +189,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <DialogTitle>Sign out of the admin portal?</DialogTitle>
             <DialogDescription>
               You will need to sign in again before managing the directory,
-              surveys, or files.
+              surveys, files, or feedback.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-5">

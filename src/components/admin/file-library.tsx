@@ -5,11 +5,14 @@ import {
   Edit02Icon,
   File01Icon,
   Folder01Icon,
+  FolderAddIcon,
+  FolderTransferIcon,
   LinkSquare02Icon,
   Search01Icon,
   Upload04Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import type { FunctionReturnType } from 'convex/server'
 import type { PaginationStatus } from 'convex/react'
@@ -21,19 +24,23 @@ import {
   MAX_FILE_NAME_LENGTH,
 } from '../../../convex/lib/file_types'
 import type { FileKind } from '../../../convex/lib/file_types'
-import { Button } from '@/components/ui/button'
+import { LibraryDialog } from '@/components/admin/library-dialog'
+import type {
+  LibraryAction,
+  LibraryHandlers,
+} from '@/components/admin/library-dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  FolderBreadcrumbs,
+  FolderRow,
+  LocationLink,
+} from '@/components/admin/library-folders'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { UploadItem } from '@/lib/file-upload'
-import { fileErrorMessage } from '@/lib/file-upload'
+import { formatDate, formatSize } from '@/lib/file-format'
+import { isUploadFolderMissing } from '@/lib/folders'
+import type { Folder } from '@/lib/folders'
 import '@/file-library.css'
 
 export type LibraryFile = FunctionReturnType<
@@ -56,8 +63,17 @@ const typeLabels: Record<FileKind, string> = {
   presentation: 'PowerPoint',
 }
 
-type FileLibraryProps = {
+type FileLibraryProps = LibraryHandlers & {
   files: LibraryFile[]
+  // Every folder in the library, or undefined while they load
+  folders: Folder[] | undefined
+  // The folders to list beside the files
+  visibleFolders: Folder[]
+  // The open folder, or null at the top level
+  folder: Folder | null
+  folderMissing: boolean
+  // True while the list shows results from the whole library
+  searching: boolean
   status: PaginationStatus
   search: string
   kind: FileKind | 'all'
@@ -75,51 +91,35 @@ type FileLibraryProps = {
   onClearUploads: () => void
   onCopyLink: (file: LibraryFile) => void
   onDownload: (file: LibraryFile) => void
-  onRename: (file: LibraryFile, name: string) => Promise<void>
-  onDelete: (file: LibraryFile) => Promise<void>
   onLoadMore: () => void
 }
 
-type FileDialog = { kind: 'rename' | 'delete'; file: LibraryFile }
-
+// Shows the uploads, folders and files of the admin library
 export function FileLibraryView(props: FileLibraryProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
-  const [dialog, setDialog] = useState<FileDialog | null>(null)
-  const [name, setName] = useState('')
-  const [dialogError, setDialogError] = useState('')
-  const [saving, setSaving] = useState(false)
+  // Keep the last action while the dialog animates out
+  const [dialog, setDialog] = useState<{
+    open: boolean
+    action: LibraryAction | null
+  }>({ open: false, action: null })
   const hasFilters = Boolean(props.search.trim()) || props.kind !== 'all'
   const busy = props.uploading || props.discardingId !== null
+  const folders = props.folders ?? []
+  // Uploads need a confirmed destination, so wait until the folder is known
+  const uploadDisabled =
+    busy || props.folderMissing || props.folders === undefined
+  const isEmpty = props.files.length === 0 && props.visibleFolders.length === 0
+  const emptyCopy = getEmptyCopy(hasFilters, props.folder)
 
-  function openDialog(kind: FileDialog['kind'], file: LibraryFile) {
-    setName(file.name)
-    setDialogError('')
-    setDialog({ kind, file })
+  // Opens the dialog for one library action
+  function openDialog(action: LibraryAction) {
+    setDialog({ open: true, action })
   }
 
-  async function submitDialog(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!dialog || saving) return
-    setDialogError('')
-    setSaving(true)
-    try {
-      if (dialog.kind === 'rename') {
-        await props.onRename(dialog.file, name.trim())
-      } else {
-        await props.onDelete(dialog.file)
-      }
-      setDialog(null)
-    } catch (error) {
-      setDialogError(
-        fileErrorMessage(
-          error,
-          'Could not complete this action. Please retry.',
-        ),
-      )
-    } finally {
-      setSaving(false)
-    }
+  // Leaves the search results so the opened folder is visible
+  function clearSearch() {
+    props.onSearch('')
   }
 
   return (
@@ -130,14 +130,27 @@ export function FileLibraryView(props: FileLibraryProps) {
           <h1>Files</h1>
           <p>Upload images and documents, then share a link with anyone.</p>
         </div>
-        <Button
-          size="lg"
-          disabled={busy}
-          onClick={() => inputRef.current?.click()}
-        >
-          <HugeiconsIcon icon={Upload04Icon} size={18} />
-          {props.uploading ? 'Uploading files...' : 'Upload files'}
-        </Button>
+        <div className="files-header-actions">
+          <Button
+            variant="outline"
+            size="lg"
+            disabled={props.folderMissing || props.folders === undefined}
+            onClick={() =>
+              openDialog({ kind: 'create-folder', parent: props.folder })
+            }
+          >
+            <HugeiconsIcon icon={FolderAddIcon} size={18} />
+            New folder
+          </Button>
+          <Button
+            size="lg"
+            disabled={uploadDisabled}
+            onClick={() => inputRef.current?.click()}
+          >
+            <HugeiconsIcon icon={Upload04Icon} size={18} />
+            {props.uploading ? 'Uploading files...' : 'Upload files'}
+          </Button>
+        </div>
       </header>
 
       <input
@@ -147,7 +160,7 @@ export function FileLibraryView(props: FileLibraryProps) {
         multiple
         className="sr-only"
         aria-label="Choose files to upload"
-        disabled={busy}
+        disabled={uploadDisabled}
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? [])
           event.currentTarget.value = ''
@@ -159,12 +172,12 @@ export function FileLibraryView(props: FileLibraryProps) {
         type="button"
         className="files-dropzone"
         data-dragging={dragging}
-        disabled={busy}
+        disabled={uploadDisabled}
         onClick={() => inputRef.current?.click()}
         onDragOver={(event) => {
           event.preventDefault()
-          event.dataTransfer.dropEffect = busy ? 'none' : 'copy'
-          if (!busy) setDragging(true)
+          event.dataTransfer.dropEffect = uploadDisabled ? 'none' : 'copy'
+          if (!uploadDisabled) setDragging(true)
         }}
         onDragLeave={(event) => {
           if (
@@ -177,17 +190,20 @@ export function FileLibraryView(props: FileLibraryProps) {
         onDrop={(event) => {
           event.preventDefault()
           setDragging(false)
-          if (!busy) props.onUpload(Array.from(event.dataTransfer.files))
+          if (!uploadDisabled)
+            props.onUpload(Array.from(event.dataTransfer.files))
         }}
       >
         <span className="files-dropzone-icon">
           <HugeiconsIcon icon={Upload04Icon} size={24} />
         </span>
-        <span>
+        <span className="files-dropzone-copy">
           <strong>
             {dragging
               ? 'Drop to upload'
-              : 'Drop files here or browse your computer'}
+              : props.folder
+                ? `Drop files here to add them to "${props.folder.name}"`
+                : 'Drop files here or browse your computer'}
           </strong>
           <small>
             Images, PDF, Word, Excel and PowerPoint. Up to 25 MB per file.
@@ -244,10 +260,12 @@ export function FileLibraryView(props: FileLibraryProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={busy}
+                    disabled={busy || props.folderMissing}
                     onClick={() => props.onRetry(item)}
                   >
-                    Retry
+                    {isUploadFolderMissing(item, props.folders)
+                      ? 'Save to open folder'
+                      : 'Retry'}
                   </Button>
                 )}
                 {item.status === 'error' && (
@@ -279,13 +297,16 @@ export function FileLibraryView(props: FileLibraryProps) {
       )}
 
       <section className="files-library" aria-label="File library">
+        {props.folder && (
+          <FolderBreadcrumbs folders={folders} folder={props.folder} />
+        )}
         <div className="files-toolbar">
           <label className="files-search">
             <HugeiconsIcon icon={Search01Icon} size={18} />
             <Input
               type="search"
-              aria-label="Search files by name"
-              placeholder="Search files by name"
+              aria-label="Search all files and folders by name"
+              placeholder="Search all files and folders"
               value={props.search}
               maxLength={MAX_FILE_NAME_LENGTH}
               onChange={(event) => props.onSearch(event.target.value)}
@@ -312,7 +333,23 @@ export function FileLibraryView(props: FileLibraryProps) {
           </label>
         </div>
 
-        {props.status === 'LoadingFirstPage' ? (
+        {props.folderMissing ? (
+          <div className="files-empty">
+            <span className="files-empty-icon">
+              <HugeiconsIcon icon={Folder01Icon} size={30} />
+            </span>
+            <h2>This folder no longer exists</h2>
+            <p>It may have been deleted, or the link may be incomplete.</p>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link to="/admin/files" search={{}} />}
+            >
+              Back to all files
+            </Button>
+          </div>
+        ) : props.folders === undefined ||
+          props.status === 'LoadingFirstPage' ? (
           <div
             className="files-loading"
             aria-label="Loading files"
@@ -322,7 +359,7 @@ export function FileLibraryView(props: FileLibraryProps) {
               <Skeleton key={item} className="h-16 rounded-lg" />
             ))}
           </div>
-        ) : props.files.length === 0 ? (
+        ) : isEmpty ? (
           <div className="files-empty">
             <span className="files-empty-icon">
               <HugeiconsIcon
@@ -330,16 +367,8 @@ export function FileLibraryView(props: FileLibraryProps) {
                 size={30}
               />
             </span>
-            <h2>
-              {hasFilters
-                ? 'No matching files'
-                : 'Your file library starts here'}
-            </h2>
-            <p>
-              {hasFilters
-                ? 'Try another name or file type.'
-                : 'Upload your first image or document to get a shareable link.'}
-            </p>
+            <h2>{emptyCopy.title}</h2>
+            <p>{emptyCopy.body}</p>
             {hasFilters ? (
               <Button
                 variant="outline"
@@ -353,7 +382,7 @@ export function FileLibraryView(props: FileLibraryProps) {
             ) : (
               <Button
                 variant="outline"
-                disabled={busy}
+                disabled={uploadDisabled}
                 onClick={() => inputRef.current?.click()}
               >
                 Choose files
@@ -370,6 +399,17 @@ export function FileLibraryView(props: FileLibraryProps) {
               <span>Actions</span>
             </div>
             <ul className="files-rows">
+              {props.visibleFolders.map((folder) => (
+                <FolderRow
+                  key={folder._id}
+                  folder={folder}
+                  folders={folders}
+                  showLocation={props.searching}
+                  onOpen={clearSearch}
+                  onRename={() => openDialog({ kind: 'rename-folder', folder })}
+                  onDelete={() => openDialog({ kind: 'delete-folder', folder })}
+                />
+              ))}
               {props.files.map((file) => (
                 <li key={file._id} className="files-row">
                   <div className="files-name-cell">
@@ -398,6 +438,13 @@ export function FileLibraryView(props: FileLibraryProps) {
                       <small>
                         {file.url ? file.originalName : 'File is unavailable'}
                       </small>
+                      {props.searching && (
+                        <LocationLink
+                          folders={folders}
+                          folderId={file.folderId}
+                          onOpen={clearSearch}
+                        />
+                      )}
                     </div>
                   </div>
                   <span className="files-type" data-kind={file.kind}>
@@ -457,7 +504,16 @@ export function FileLibraryView(props: FileLibraryProps) {
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      onClick={() => openDialog('rename', file)}
+                      onClick={() => openDialog({ kind: 'move-file', file })}
+                      aria-label={`Move ${file.name}`}
+                      title="Move to folder"
+                    >
+                      <HugeiconsIcon icon={FolderTransferIcon} size={17} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => openDialog({ kind: 'rename-file', file })}
                       aria-label={`Rename ${file.name}`}
                       title="Rename"
                     >
@@ -467,7 +523,7 @@ export function FileLibraryView(props: FileLibraryProps) {
                       variant="ghost"
                       size="icon-sm"
                       className="files-delete-button"
-                      onClick={() => openDialog('delete', file)}
+                      onClick={() => openDialog({ kind: 'delete-file', file })}
                       aria-label={`Delete ${file.name}`}
                       title="Delete"
                     >
@@ -477,6 +533,9 @@ export function FileLibraryView(props: FileLibraryProps) {
                 </li>
               ))}
             </ul>
+            {props.files.length === 0 && hasFilters && (
+              <p className="files-no-matches">No matching files.</p>
+            )}
           </>
         )}
         {(props.status === 'CanLoadMore' || props.status === 'LoadingMore') && (
@@ -498,83 +557,33 @@ export function FileLibraryView(props: FileLibraryProps) {
         </footer>
       </section>
 
-      <Dialog
-        open={dialog !== null}
-        onOpenChange={(open) => {
-          if (!open && !saving) setDialog(null)
-        }}
-      >
-        <DialogContent showCloseButton={!saving}>
-          <form
-            onSubmit={(event) => void submitDialog(event)}
-            className="grid min-w-0 gap-6"
-          >
-            <DialogHeader>
-              <DialogTitle>
-                {dialog?.kind === 'rename' ? 'Rename file' : 'Delete file?'}
-              </DialogTitle>
-              <DialogDescription className="break-words">
-                {dialog?.kind === 'rename'
-                  ? 'Choose a name that is easy to find. The shared link will stay the same.'
-                  : `"${dialog?.file.name ?? ''}" will be permanently deleted. Its shared link will stop working.`}
-              </DialogDescription>
-            </DialogHeader>
-            {dialog?.kind === 'rename' && (
-              <label className="grid gap-2 text-sm font-medium">
-                File name
-                <Input
-                  autoFocus
-                  value={name}
-                  maxLength={MAX_FILE_NAME_LENGTH}
-                  required
-                  disabled={saving}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </label>
-            )}
-            {dialogError && (
-              <p role="alert" className="files-dialog-error">
-                {dialogError}
-              </p>
-            )}
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={saving}
-                onClick={() => setDialog(null)}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant={dialog?.kind === 'delete' ? 'destructive' : 'default'}
-                disabled={saving || (dialog?.kind === 'rename' && !name.trim())}
-              >
-                {saving
-                  ? 'Saving...'
-                  : dialog?.kind === 'rename'
-                    ? 'Save name'
-                    : 'Delete file'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <LibraryDialog
+        open={dialog.open}
+        action={dialog.action}
+        folders={folders}
+        handlers={props}
+        onClose={() => setDialog((current) => ({ ...current, open: false }))}
+      />
     </main>
   )
 }
 
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
-function formatDate(timestamp: number) {
-  return new Intl.DateTimeFormat('en', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(timestamp)
+// Explains why the list is empty and what to do next
+function getEmptyCopy(hasFilters: boolean, folder: Folder | null) {
+  if (hasFilters) {
+    return {
+      title: 'Nothing matches',
+      body: 'Try another name or file type.',
+    }
+  }
+  if (folder) {
+    return {
+      title: 'This folder is empty',
+      body: 'Upload files here, or move existing files into this folder.',
+    }
+  }
+  return {
+    title: 'Your file library starts here',
+    body: 'Upload your first image or document to get a shareable link.',
+  }
 }
