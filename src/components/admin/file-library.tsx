@@ -159,21 +159,6 @@ export function FileLibraryView(props: FileLibraryProps) {
               : 'Upload images and documents, then share a link with anyone.'}
           </p>
         </div>
-        <div className="files-header-actions">
-          <Button
-            variant="outline"
-            size="lg"
-            disabled={newFolderDisabled}
-            onClick={createFolder}
-          >
-            <HugeiconsIcon icon={FolderAddIcon} size={18} />
-            New folder
-          </Button>
-          <Button size="lg" disabled={uploadDisabled} onClick={chooseFiles}>
-            <HugeiconsIcon icon={Upload04Icon} size={18} />
-            {props.uploading ? 'Uploading files...' : 'Upload files'}
-          </Button>
-        </div>
       </header>
 
       <input
@@ -332,6 +317,21 @@ export function FileLibraryView(props: FileLibraryProps) {
             options={kindOptions}
             onChange={props.onKindChange}
           />
+          {/* Always here, so adding the first file does not move the buttons */}
+          <div className="files-toolbar-actions">
+            <Button
+              variant="outline"
+              disabled={newFolderDisabled}
+              onClick={createFolder}
+            >
+              <HugeiconsIcon icon={FolderAddIcon} size={17} />
+              New folder
+            </Button>
+            <Button disabled={uploadDisabled} onClick={chooseFiles}>
+              <HugeiconsIcon icon={Upload04Icon} size={17} />
+              {props.uploading ? 'Uploading...' : 'Upload files'}
+            </Button>
+          </div>
         </div>
 
         {props.folderMissing ? (
@@ -370,7 +370,7 @@ export function FileLibraryView(props: FileLibraryProps) {
             </span>
             <h2>{emptyCopy.title}</h2>
             <p>{emptyCopy.body}</p>
-            {hasFilters ? (
+            {hasFilters && (
               <Button
                 variant="outline"
                 onClick={() => {
@@ -380,21 +380,6 @@ export function FileLibraryView(props: FileLibraryProps) {
               >
                 Clear filters
               </Button>
-            ) : (
-              <div className="files-empty-actions">
-                <Button disabled={uploadDisabled} onClick={chooseFiles}>
-                  <HugeiconsIcon icon={Upload04Icon} size={17} />
-                  Upload files
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={newFolderDisabled}
-                  onClick={createFolder}
-                >
-                  <HugeiconsIcon icon={FolderAddIcon} size={17} />
-                  New folder
-                </Button>
-              </div>
             )}
           </div>
         ) : (

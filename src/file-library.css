@@ -43,13 +43,6 @@
   overflow-wrap: anywhere;
 }
 
-.files-header-actions {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
 .files-dropzone {
   width: 100%;
   display: flex;
@@ -174,15 +167,23 @@
 
 .files-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   padding: 18px 20px;
+}
+
+.files-toolbar-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
 }
 
 .files-search {
   position: relative;
-  width: min(100%, 340px);
+  flex: 1 1 130px;
+  max-width: 340px;
+  margin-right: auto;
 }
 
 .files-search > svg {
@@ -444,12 +445,6 @@
   font-size: 13px;
   line-height: 1.6;
 }
-.files-empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
 .files-no-matches {
   margin: 0;
   padding: 18px 20px;
@@ -686,7 +681,7 @@
   }
   /* Phones cannot drag files, and the add button offers the same upload */
   .files-dropzone,
-  .files-header-actions {
+  .files-toolbar-actions {
     display: none;
   }
   .files-breadcrumbs a {
@@ -709,7 +704,8 @@
     flex-wrap: wrap;
   }
   .files-search {
-    width: 100%;
+    flex-basis: 100%;
+    max-width: none;
   }
   .files-search input,
   .files-toolbar .files-filter {
