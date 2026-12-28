@@ -97,6 +97,7 @@ function FeedbackForm({ language }: { language: Language }) {
     <form className="feedback-form" onSubmit={(event) => void submit(event)}>
       <h3>{copy.formTitle}</h3>
 
+      {/* Fields lock while sending, so clearing them cannot lose newer text */}
       <label className="feedback-field">
         <span>{copy.nameLabel}</span>
         <input
@@ -107,11 +108,12 @@ function FeedbackForm({ language }: { language: Language }) {
           placeholder={copy.namePlaceholder}
           maxLength={MAX_FEEDBACK_NAME_LENGTH}
           required
+          disabled={submitting}
           onChange={(event) => setName(event.target.value)}
         />
       </label>
 
-      <fieldset className="feedback-field">
+      <fieldset className="feedback-field" disabled={submitting}>
         <legend>{copy.ratingLabel}</legend>
         <div className="feedback-stars">
           {RATINGS.map((value) => (
@@ -135,7 +137,7 @@ function FeedbackForm({ language }: { language: Language }) {
         </div>
       </fieldset>
 
-      <fieldset className="feedback-field">
+      <fieldset className="feedback-field" disabled={submitting}>
         <legend>
           {copy.reactionLabel} <small>({copy.optional})</small>
         </legend>
@@ -169,6 +171,7 @@ function FeedbackForm({ language }: { language: Language }) {
           maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
           rows={4}
           required
+          disabled={submitting}
           onChange={(event) => setMessage(event.target.value)}
         />
       </label>

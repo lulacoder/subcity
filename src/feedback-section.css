@@ -239,6 +239,13 @@
   transition: background 150ms ease;
 }
 
+.feedback-field > input:disabled,
+.feedback-field > textarea:disabled,
+.feedback-field:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .feedback-submit:hover:not(:disabled) {
   background: var(--civic-navy);
 }
