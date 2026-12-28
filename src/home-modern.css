@@ -9,7 +9,9 @@
   --civic-muted: #526d82;
   --civic-border: #ccdce7;
   min-height: 100vh;
+  /* Clip instead of hidden, which would stop the header from sticking */
   overflow: hidden;
+  overflow: clip;
   background: #f7fafc;
   color: var(--civic-ink);
   font-family: var(--font-sans);
@@ -65,6 +67,14 @@
   border-bottom: 1px solid rgba(6, 42, 74, 0.09);
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(18px);
+  transition: transform 240ms ease;
+}
+
+/* Stay visible while the language menu is open or a link has keyboard focus */
+.civic-header-wrap[data-hidden='true']:not(
+    :has(:focus-visible, [aria-expanded='true'])
+  ) {
+  transform: translateY(-100%);
 }
 
 .civic-header {

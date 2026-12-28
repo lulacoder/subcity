@@ -13,6 +13,7 @@ import { ProsperityOverview } from '@/components/prosperity-overview'
 import { feedbackCopy } from '@/lib/feedback-content'
 import { galleryImages, landingCopy } from '@/lib/landing-content'
 import type { Language } from '@/lib/landing-content'
+import { useHeaderHidden } from '@/lib/use-header-hidden'
 import '@/home-modern.css'
 import '@/home-mobile-fixes.css'
 
@@ -116,6 +117,7 @@ function Home() {
   const [language, setLanguage] = useState<Language>('am')
   const copy = landingCopy[language]
   const ui = uiCopy[language]
+  const headerHidden = useHeaderHidden()
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -142,7 +144,7 @@ function Home() {
         </div>
       </div>
 
-      <div className="civic-header-wrap">
+      <div className="civic-header-wrap" data-hidden={headerHidden}>
         <header className="civic-shell civic-header">
           <a
             className="civic-brand"

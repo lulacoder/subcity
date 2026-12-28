@@ -52,8 +52,6 @@
 }
 
 .leadership-profile-identity {
-  position: sticky;
-  top: 120px;
   min-width: 0;
 }
 
@@ -152,10 +150,6 @@
 @media (max-width: 1000px) {
   .leadership-profile {
     grid-template-columns: 1fr;
-  }
-
-  .leadership-profile-identity {
-    position: static;
   }
 
   .leadership-profile:nth-child(even) .leadership-profile-identity {
