@@ -31,6 +31,7 @@ type FeedbackCopy = {
   loading: string
   empty: string
   unavailable: string
+  retry: string
   showMore: string
   loadingMore: string
   justNow: string
@@ -73,6 +74,7 @@ export const feedbackCopy: Record<Language, FeedbackCopy> = {
     loading: 'አስተያየቶችን በመጫን ላይ...',
     empty: 'እስካሁን አስተያየት የለም። የመጀመሪያው ይሁኑ።',
     unavailable: 'አስተያየቶችን አሁን ማሳየት አልተቻለም። እባክዎ ቆየት ብለው ይሞክሩ።',
+    retry: 'እንደገና ይሞክሩ',
     showMore: 'ተጨማሪ አሳይ',
     loadingMore: 'በመጫን ላይ...',
     justNow: 'አሁን',
@@ -121,6 +123,7 @@ export const feedbackCopy: Record<Language, FeedbackCopy> = {
     empty: 'Hanga ammaatti yaadni hin jiru. Kan jalqabaa ta’aa.',
     unavailable:
       'Yaadota amma agarsiisuun hin danda’amne. Maaloo booda irra deebi’aa yaalaa.',
+    retry: 'Irra deebi’ii yaali',
     showMore: 'Dabalata agarsiisi',
     loadingMore: 'Fe’aa jira...',
     justNow: 'Amma',
@@ -170,6 +173,7 @@ export const feedbackCopy: Record<Language, FeedbackCopy> = {
     loading: 'Loading feedback...',
     empty: 'No feedback yet. Be the first to share yours.',
     unavailable: 'Feedback cannot be shown right now. Please check back later.',
+    retry: 'Try again',
     showMore: 'Show more',
     loadingMore: 'Loading...',
     justNow: 'Just now',

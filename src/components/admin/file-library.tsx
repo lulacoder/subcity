@@ -39,6 +39,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { UploadItem } from '@/lib/file-upload'
 import { formatDate, formatSize } from '@/lib/file-format'
+import { isUploadFolderMissing } from '@/lib/folders'
 import type { Folder } from '@/lib/folders'
 import '@/file-library.css'
 
@@ -196,7 +197,7 @@ export function FileLibraryView(props: FileLibraryProps) {
         <span className="files-dropzone-icon">
           <HugeiconsIcon icon={Upload04Icon} size={24} />
         </span>
-        <span>
+        <span className="files-dropzone-copy">
           <strong>
             {dragging
               ? 'Drop to upload'
@@ -259,10 +260,12 @@ export function FileLibraryView(props: FileLibraryProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={busy}
+                    disabled={busy || props.folderMissing}
                     onClick={() => props.onRetry(item)}
                   >
-                    Retry
+                    {isUploadFolderMissing(item, props.folders)
+                      ? 'Save to open folder'
+                      : 'Retry'}
                   </Button>
                 )}
                 {item.status === 'error' && (

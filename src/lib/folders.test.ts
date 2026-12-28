@@ -6,6 +6,7 @@ import {
   getChildFolders,
   getFolderOptions,
   getFolderTrail,
+  isUploadFolderMissing,
   searchFolders,
 } from './folders'
 import type { Folder } from './folders'
@@ -72,4 +73,13 @@ describe('folder tree helpers', () => {
       'Files / Reports / Year 10',
     ])
   })
+})
+
+test('spots uploads whose destination folder was deleted', () => {
+  const upload = { folderId: reports._id }
+  expect(isUploadFolderMissing(upload, folders)).toBe(false)
+  expect(isUploadFolderMissing(upload, [events])).toBe(true)
+  // The top level always exists, and nothing is known while folders load
+  expect(isUploadFolderMissing({ folderId: null }, [])).toBe(false)
+  expect(isUploadFolderMissing(upload, undefined)).toBe(false)
 })

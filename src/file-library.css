@@ -92,6 +92,11 @@
   color: #0b5f9e;
 }
 
+.files-dropzone-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .files-dropzone strong,
 .files-dropzone small {
   display: block;

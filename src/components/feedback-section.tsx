@@ -3,6 +3,7 @@ import {
   useMutation as useConvexMutation,
   useQueries,
 } from 'convex/react'
+import type { RequestForQueries } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -192,12 +193,18 @@ function FeedbackForm({ language }: { language: Language }) {
 
 // Subscribes to the newest feedback and keeps the last page during loads
 function useFeedbackFeed(limit: number) {
+  const [paused, setPaused] = useState(false)
   const queries = useMemo(
-    () => ({ feed: { query: api.feedback.listPublic, args: { limit } } }),
-    [limit],
+    (): RequestForQueries =>
+      paused
+        ? {}
+        : { feed: { query: api.feedback.listPublic, args: { limit } } },
+    [limit, paused],
   )
   // Errors arrive as values here, so a failing backend cannot break the page
-  const result = useQueries(queries).feed as PublicFeed | Error | undefined
+  const results: Record<string, PublicFeed | Error | undefined> =
+    useQueries(queries)
+  const result = results.feed
   const [lastFeed, setLastFeed] = useState<PublicFeed | null>(null)
   const [newestAtLoad, setNewestAtLoad] = useState<number | null>(null)
 
@@ -210,12 +217,20 @@ function useFeedbackFeed(limit: number) {
     )
   }, [result])
 
+  // Dropping the subscription for a moment makes Convex run the query again
+  useEffect(() => {
+    if (!paused) return
+    const timer = window.setTimeout(() => setPaused(false), 300)
+    return () => window.clearTimeout(timer)
+  }, [paused])
+
   const failed = result instanceof Error
   return {
     feed: result && !failed ? result : lastFeed,
     failed,
     loading: result === undefined,
     newestAtLoad,
+    retry: () => setPaused(true),
   }
 }
 
@@ -234,16 +249,30 @@ function useNow() {
 function FeedbackFeed({ language }: { language: Language }) {
   const copy = feedbackCopy[language]
   const [limit, setLimit] = useState(FIRST_PAGE)
-  const { feed, failed, loading, newestAtLoad } = useFeedbackFeed(limit)
+  const { feed, failed, loading, newestAtLoad, retry } = useFeedbackFeed(limit)
   const now = useNow()
+
+  // Replaces Show more after a failure, even while older entries stay visible
+  const failureNotice = failed && (
+    <div className="feedback-feed-failure">
+      <p className="feedback-feed-note" role="alert">
+        {copy.unavailable}
+      </p>
+      <button type="button" className="feedback-more" onClick={retry}>
+        {copy.retry}
+      </button>
+    </div>
+  )
 
   if (!feed) {
     return (
       <div className="feedback-feed">
         <h3>{copy.feedTitle}</h3>
-        <p className="feedback-feed-note" role="status">
-          {failed ? copy.unavailable : copy.loading}
-        </p>
+        {failureNotice || (
+          <p className="feedback-feed-note" role="status">
+            {copy.loading}
+          </p>
+        )}
       </div>
     )
   }
@@ -318,7 +347,8 @@ function FeedbackFeed({ language }: { language: Language }) {
         </ul>
       )}
 
-      {hasMore && (
+      {failureNotice}
+      {hasMore && !failed && (
         <button
           type="button"
           className="feedback-more"

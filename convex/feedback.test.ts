@@ -158,6 +158,32 @@ describe('visitor feedback', () => {
     )
   })
 
+  test('keeps one entry from stretching or disrupting the feed', async () => {
+    const t = createTest()
+    // Blank lines collapse, and direction overrides disappear
+    await submit(t, {
+      name: 'Abebe\n\u202eKebede',
+      message: `First${'\n'.repeat(300)}Second`,
+    })
+    // Extra lines join the last one, so nothing written is lost
+    await submit(t, {
+      message: Array.from({ length: 200 }, (_, i) => `${i}`).join('\n'),
+    })
+    const { items } = await t.query(api.feedback.listPublic, { limit: 10 })
+    expect(items[1]).toMatchObject({
+      name: 'Abebe Kebede',
+      message: 'First\n\nSecond',
+    })
+    expect(items[0].message.split('\n')).toHaveLength(15)
+    expect(items[0].message.endsWith(' 199')).toBe(true)
+
+    // Zero-width characters alone are not a name or a comment
+    await expect(submit(t, { message: '\u200b\u200d' })).rejects.toThrow(
+      'INVALID_MESSAGE',
+    )
+    await expect(submit(t, { name: '\u200b' })).rejects.toThrow('INVALID_NAME')
+  })
+
   test('limits one network without blocking another', async () => {
     vi.stubEnv('SURVEY_API_SECRET', 'test-secret')
     const t = createTest()

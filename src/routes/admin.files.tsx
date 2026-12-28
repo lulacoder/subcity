@@ -23,7 +23,11 @@ import {
   validateFile,
 } from '@/lib/file-upload'
 import type { UploadItem } from '@/lib/file-upload'
-import { getChildFolders, searchFolders } from '@/lib/folders'
+import {
+  getChildFolders,
+  isUploadFolderMissing,
+  searchFolders,
+} from '@/lib/folders'
 
 const fileSearch = z.object({ folder: z.string().optional().catch(undefined) })
 
@@ -310,7 +314,14 @@ function FileLibrary() {
       notice={notice}
       downloadingId={downloadingId}
       onUpload={addFiles}
-      onRetry={(item) => void processUploads([item])}
+      // Save into the open folder when the original destination was deleted
+      onRetry={(item) =>
+        void processUploads([
+          isUploadFolderMissing(item, folders)
+            ? { ...item, folderId: folder?._id ?? null }
+            : item,
+        ])
+      }
       onDiscard={(item) => void discard(item)}
       onClearUploads={() =>
         setUploads((current) =>

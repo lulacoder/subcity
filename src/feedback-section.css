@@ -315,6 +315,11 @@
   text-align: center;
 }
 
+.feedback-feed-failure {
+  display: grid;
+  gap: 12px;
+}
+
 .feedback-list {
   display: grid;
   gap: 14px;

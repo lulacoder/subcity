@@ -71,3 +71,15 @@ export function getFolderOptions(folders: Folder[]): FolderOption[] {
     }))
     .sort((a, b) => nameOrder.compare(a.path, b.path))
 }
+
+// Tells whether an upload points at a folder that has since been deleted
+export function isUploadFolderMissing(
+  upload: { folderId: Id<'folders'> | null },
+  folders: Folder[] | undefined,
+) {
+  return Boolean(
+    upload.folderId &&
+    folders &&
+    !folders.some((folder) => folder._id === upload.folderId),
+  )
+}

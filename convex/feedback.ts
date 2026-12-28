@@ -10,6 +10,9 @@ import { env, mutation, query } from './_generated/server'
 import type { MutationCtx } from './_generated/server'
 import { requireAdmin } from './lib/auth'
 import {
+  cleanFeedbackMessage,
+  cleanFeedbackName,
+  hasVisibleText,
   MAX_FEEDBACK_MESSAGE_LENGTH,
   MAX_FEEDBACK_NAME_LENGTH,
   MAX_PUBLIC_FEEDBACK,
@@ -113,7 +116,7 @@ export const listPublic = query({
 })
 
 // Anyone can post feedback, which appears publicly right away
-// eslint-disable-next-line @convex-dev/require-access-control -- Visitors leave feedback without signing in, within the rate limits below.
+// No sign-in is needed, so the rate limits below are the only gate
 export const submit = mutation({
   args: {
     name: v.string(),
@@ -124,12 +127,15 @@ export const submit = mutation({
   returns: v.null(),
   // Validates the entry, applies the rate limits and publishes it
   handler: async (ctx, args) => {
-    const name = args.name.trim()
-    const message = args.message.trim()
-    if (!name || name.length > MAX_FEEDBACK_NAME_LENGTH) {
+    const name = cleanFeedbackName(args.name)
+    const message = cleanFeedbackMessage(args.message)
+    if (!hasVisibleText(name) || name.length > MAX_FEEDBACK_NAME_LENGTH) {
       throw new ConvexError('INVALID_NAME')
     }
-    if (!message || message.length > MAX_FEEDBACK_MESSAGE_LENGTH) {
+    if (
+      !hasVisibleText(message) ||
+      message.length > MAX_FEEDBACK_MESSAGE_LENGTH
+    ) {
       throw new ConvexError('INVALID_MESSAGE')
     }
     if (!Number.isInteger(args.rating) || args.rating < 1 || args.rating > 5) {
