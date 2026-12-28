@@ -14,3 +14,6 @@ todos.json
 
 .vercel
 .env*
+
+# This project uses pnpm, so npm must not add its own lock file
+package-lock.json
