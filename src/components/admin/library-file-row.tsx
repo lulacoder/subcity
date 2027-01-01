@@ -3,13 +3,12 @@ import {
   Delete02Icon,
   Download04Icon,
   Edit02Icon,
-  File01Icon,
   FolderTransferIcon,
 } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 
 import type { FileKind } from '../../../convex/lib/file_types'
 import type { LibraryFile } from '@/components/admin/file-library'
+import { FileThumbnail } from '@/components/admin/file-thumbnail'
 import { LocationLink } from '@/components/admin/library-folders'
 import { RowActions } from '@/components/admin/library-row-actions'
 import { formatDate, formatSize } from '@/lib/file-format'
@@ -68,6 +67,7 @@ export function FileRow({
   folders,
   showLocation,
   downloadingId,
+  onMissingThumbnail,
   onOpenLocation,
   onCopyLink,
   onDownload,
@@ -80,6 +80,7 @@ export function FileRow({
   showLocation: boolean
   // The file being downloaded, since only one can download at a time
   downloadingId: LibraryFile['_id'] | null
+  onMissingThumbnail: (file: LibraryFile, image: HTMLImageElement) => void
   onOpenLocation: () => void
   onCopyLink: () => void
   onDownload: () => void
@@ -97,13 +98,7 @@ export function FileRow({
   return (
     <li className="files-row">
       <div className="files-name-cell">
-        <span className="files-thumbnail" data-kind={file.kind}>
-          {file.kind === 'image' && file.url ? (
-            <img src={file.url} alt="" loading="lazy" width={44} height={44} />
-          ) : (
-            <HugeiconsIcon icon={File01Icon} size={23} />
-          )}
-        </span>
+        <FileThumbnail file={file} onMissingThumbnail={onMissingThumbnail} />
         <div>
           <FileName
             file={file}
