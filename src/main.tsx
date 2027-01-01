@@ -1,43 +1,19 @@
-import { ConvexBetterAuthProvider } from '@convex-dev/better-auth/react'
-import { ConvexQueryClient } from '@convex-dev/react-query'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { RouterProvider } from '@tanstack/react-router'
-import { ConvexReactClient } from 'convex/react'
-import type { ComponentProps } from 'react'
 import ReactDOM from 'react-dom/client'
 
-import { authClient } from './lib/auth-client'
+import { App } from './app'
 import { getRouter } from './router'
 
-const convexUrl = import.meta.env.VITE_CONVEX_URL
-if (!convexUrl) throw new Error('VITE_CONVEX_URL is not set.')
-
-const convexClient = new ConvexReactClient(convexUrl, { expectAuth: true })
-const convexQueryClient = new ConvexQueryClient(convexClient)
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      queryKeyHashFn: convexQueryClient.hashFn(),
-      queryFn: convexQueryClient.queryFn(),
-    },
-  },
-})
-
-convexQueryClient.connect(queryClient)
-const router = getRouter()
-const providerAuthClient = authClient as unknown as ComponentProps<
-  typeof ConvexBetterAuthProvider
->['authClient']
-
 const rootElement = document.getElementById('app')!
+const router = getRouter()
 
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  root.render(
-    <ConvexBetterAuthProvider client={convexClient} authClient={providerAuthClient}>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </ConvexBetterAuthProvider>,
-  )
+// The build fills in the home page, so React takes over the existing HTML there
+if (window.location.pathname === '/' && rootElement.hasChildNodes()) {
+  // Tells the router to expect HTML rendered ahead of time
+  router.ssr = { manifest: undefined }
+  // Load the page code first, or React would find nothing to match the HTML
+  void router.load().then(() => {
+    ReactDOM.hydrateRoot(rootElement, <App router={router} />)
+  })
+} else {
+  ReactDOM.createRoot(rootElement).render(<App router={router} />)
 }

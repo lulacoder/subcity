@@ -22,6 +22,11 @@
   align-items: start;
 }
 
+/* Holds the space of the form while it loads, so the page does not jump */
+.feedback-placeholder {
+  min-height: 640px;
+}
+
 .feedback-form {
   display: grid;
   gap: 22px;

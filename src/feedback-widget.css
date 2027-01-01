@@ -1,0 +1,30 @@
+/* Floating survey button, or a link when the survey dialog cannot load */
+.feedback-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding-inline: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: var(--crimson-800);
+  color: #fff;
+  font-size: 0.875rem;
+  box-shadow: 0 14px 35px rgba(7, 59, 104, 0.32);
+  font-weight: 700;
+}
+
+.feedback-fab:hover {
+  background: var(--crimson-900);
+}
+
+@media (max-width: 760px) {
+  .feedback-fab {
+    right: 14px;
+    bottom: 14px;
+  }
+}

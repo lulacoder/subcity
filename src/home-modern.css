@@ -185,7 +185,7 @@
       white 46%,
       rgba(255, 255, 255, 0.18)
     ),
-    url('/images/rebika/brand-pattern.jpeg') center / cover no-repeat,
+    url('/images/rebika/brand-pattern.webp') center / cover no-repeat,
     #f8fafb;
 }
 
@@ -273,7 +273,7 @@
       rgba(247, 250, 252, 0.93) 52%,
       rgba(247, 250, 252, 0.56) 100%
     ),
-    url('/images/rebika/brand-pattern.jpeg') center right / cover no-repeat,
+    url('/images/rebika/brand-pattern.webp') center right / cover no-repeat,
     #f7fafc;
 }
 
@@ -593,8 +593,6 @@
 .civic-gallery-section {
   background: white;
   border-top: 1px solid rgba(6, 42, 74, 0.08);
-  content-visibility: auto;
-  contain-intrinsic-size: 600px;
 }
 
 .civic-gallery-heading {
@@ -724,6 +722,7 @@
 }
 
 .civic-home .feedback-fab {
+  color: white;
   border-radius: 5px;
   background: var(--civic-blue);
   box-shadow: 0 14px 35px rgba(6, 42, 74, 0.28);

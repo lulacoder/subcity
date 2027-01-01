@@ -1,44 +1,35 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 
 import type { Language } from '@/lib/landing-content'
 import { fetchFeaturedSurvey, surveyCopy } from '@/lib/surveys'
-import { SurveyForm } from '@/components/survey-form'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { useLazyModule } from '@/lib/use-lazy-module'
+import '@/feedback-widget.css'
 
+const loadDialog = () => import('@/components/survey-dialog')
+
+// Downloads the survey dialog only while a survey is featured
 export function FeedbackWidget({ language }: { language: Language }) {
-  const [open, setOpen] = useState(false)
   const surveyQuery = useQuery({
     queryKey: ['featured-survey'],
     queryFn: fetchFeaturedSurvey,
   })
   const survey = surveyQuery.data
+  const { module, failed } = useLazyModule(loadDialog, Boolean(survey))
   if (!survey) return null
 
-  return (
-    <>
-      <Button className="feedback-fab" onClick={() => setOpen(true)}>
+  if (failed) {
+    // A full page load also fetches new files after the site was updated
+    return (
+      <a
+        className="feedback-fab"
+        href={`/surveys/${encodeURIComponent(survey.slug)}`}
+      >
         <span aria-hidden="true">✦</span>
         {surveyCopy[language].button}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          className="survey-panel"
-          aria-describedby="survey-panel-description"
-        >
-          <DialogTitle className="sr-only">{survey.title}</DialogTitle>
-          <DialogDescription id="survey-panel-description" className="sr-only">
-            {survey.description ?? surveyCopy[language].networkNote}
-          </DialogDescription>
-          <SurveyForm survey={survey} language={language} />
-        </DialogContent>
-      </Dialog>
-    </>
-  )
+      </a>
+    )
+  }
+  if (!module) return null
+
+  return <module.SurveyDialog survey={survey} language={language} />
 }

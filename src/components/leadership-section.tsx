@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { Photo } from '@/components/photo'
 import { LEADERSHIP_IMAGE_URLS } from '@/lib/brand'
 import { leadershipProfiles } from '@/lib/leadership-content'
 import type { Language } from '@/lib/landing-content'
@@ -34,7 +35,7 @@ function LeadershipPortrait({
   alt,
   index,
 }: {
-  src: string
+  src: (typeof LEADERSHIP_IMAGE_URLS)[number]
   alt: string
   index: number
 }) {
@@ -48,12 +49,10 @@ function LeadershipPortrait({
       data-missing={failed || undefined}
     >
       {!failed && (
-        <img
+        <Photo
           src={src}
           alt=""
           onError={() => setFailed(true)}
-          loading="lazy"
-          decoding="async"
           width={1051}
           height={960}
         />
