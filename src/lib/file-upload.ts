@@ -74,6 +74,7 @@ export function uploadFile({
     request.open('POST', url)
     request.setRequestHeader('Content-Type', fileType.contentType)
     request.responseType = 'json'
+    // Convex also ends an upload after two minutes, so waiting longer is no help
     request.timeout = 120_000
     request.upload.onprogress = (event) => {
       if (event.lengthComputable) {
@@ -82,7 +83,12 @@ export function uploadFile({
     }
     request.onerror = () =>
       fail(new Error('Upload failed. Check your connection and retry.'))
-    request.ontimeout = () => fail(new Error('Upload timed out. Please retry.'))
+    request.ontimeout = () =>
+      fail(
+        new Error(
+          'This took longer than 2 minutes. Retry on a faster connection or use a smaller file.',
+        ),
+      )
     request.onabort = () =>
       fail(new DOMException('Upload cancelled.', 'AbortError'))
     request.onload = () => {

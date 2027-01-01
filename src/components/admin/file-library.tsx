@@ -90,6 +90,7 @@ type FileLibraryProps = LibraryHandlers & {
   onClearUploads: () => void
   onCopyLink: (file: LibraryFile) => void
   onDownload: (file: LibraryFile) => void
+  onMissingThumbnail: (file: LibraryFile, image: HTMLImageElement) => void
   onDismissError: () => void
   onLoadMore: () => void
 }
@@ -410,6 +411,7 @@ export function FileLibraryView(props: FileLibraryProps) {
                   folders={folders}
                   showLocation={props.searching}
                   downloadingId={props.downloadingId}
+                  onMissingThumbnail={props.onMissingThumbnail}
                   onOpenLocation={clearSearch}
                   onCopyLink={() => props.onCopyLink(file)}
                   onDownload={() => props.onDownload(file)}

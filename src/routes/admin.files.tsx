@@ -6,10 +6,11 @@ import {
   useQuery,
 } from 'convex/react'
 import { ConvexError } from 'convex/values'
-import { useDeferredValue, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
+import { getFileType } from '../../convex/lib/file_types'
 import type { FileKind } from '../../convex/lib/file_types'
 import { FileLibraryView } from '@/components/admin/file-library'
 import type { LibraryFile } from '@/components/admin/file-library'
@@ -27,6 +28,12 @@ import {
   isUploadFolderMissing,
   searchFolders,
 } from '@/lib/folders'
+import { uploadThumbnail } from '@/lib/thumbnail'
+import { runUploadQueue } from '@/lib/upload-queue'
+import { useMissingThumbnails } from '@/lib/use-missing-thumbnails'
+import { useSettledSearch } from '@/lib/use-settled-search'
+
+const THUMBNAIL_WAIT = 5000
 
 export const Route = createFileRoute('/admin/files')({
   // Keeps the open folder in the URL so links and the Back button work
@@ -73,13 +80,14 @@ function FileLibraryPage() {
 function FileLibrary() {
   const { folder: folderParam } = Route.useSearch()
   const [search, setSearch] = useState('')
-  const deferredSearch = useDeferredValue(search.trim())
+  const settledSearch = useSettledSearch(search.trim())
   const [kind, setKind] = useState<FileKind | 'all'>('all')
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [uploading, setUploading] = useState(false)
   const uploadLock = useRef(false)
   const uploadController = useRef<AbortController | null>(null)
   const pendingStorageIds = useRef(new Set<Id<'_storage'>>())
+  const addMissingThumbnail = useMissingThumbnails()
   const [discardingId, setDiscardingId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -102,23 +110,24 @@ function FileLibrary() {
   const folders = useQuery(api.folders.list, {})
   const folder = folders?.find((item) => item._id === folderParam) ?? null
   const folderMissing = Boolean(folderParam && folders && !folder)
-  const searching = Boolean(deferredSearch)
+  const searching = Boolean(settledSearch)
   // Folders have no file type, so a type filter leaves them out of a search
   const visibleFolders = !folders
     ? []
     : !searching
       ? getChildFolders(folders, folder?._id ?? null)
       : kind === 'all'
-        ? searchFolders(folders, deferredSearch)
+        ? searchFolders(folders, settledSearch)
         : []
 
   const { results, status, loadMore } = usePaginatedQuery(
     api.files.list,
-    // Query only once the ID from the URL matches a real folder
-    !folders || folderMissing
+    // The top level loads together with the folders, while an ID from the URL
+    // must match a real folder first
+    folderParam && !folder
       ? 'skip'
       : {
-          search: deferredSearch || undefined,
+          search: settledSearch || undefined,
           kind: kind === 'all' ? undefined : kind,
           folderId: folder?._id ?? null,
         },
@@ -151,6 +160,63 @@ function FileLibrary() {
     )
   }
 
+  // Uploads and saves one file, and reports each step in the upload list
+  async function processUpload(item: UploadItem, signal: AbortSignal) {
+    if (item.status === 'error' && !item.retryable) return
+    let storageId = item.status === 'error' ? item.storageId : null
+    const thumbnail =
+      getFileType(item.file.name)?.kind === 'image'
+        ? uploadThumbnail(item.file, () => generateUploadUrl(), signal)
+        : null
+    try {
+      if (!storageId) {
+        updateUpload({ ...item, status: 'uploading', progress: 0 })
+        const url = await generateUploadUrl()
+        signal.throwIfAborted()
+        storageId = await uploadFile({
+          file: item.file,
+          url,
+          signal,
+          onProgress: (progress) =>
+            updateUpload({ ...item, status: 'uploading', progress }),
+        })
+      }
+      pendingStorageIds.current.add(storageId)
+      signal.throwIfAborted()
+      updateUpload({ ...item, status: 'saving', storageId })
+      // The list can add a thumbnail later, so never hold up the file for it
+      const thumbnailId = await Promise.race([thumbnail, wait(THUMBNAIL_WAIT)])
+      signal.throwIfAborted()
+      await saveFile({
+        storageId,
+        originalName: item.file.name.trim(),
+        folderId: item.folderId ?? undefined,
+        thumbnailId: thumbnailId ?? undefined,
+      })
+      pendingStorageIds.current.delete(storageId)
+      signal.throwIfAborted()
+      updateUpload({ ...item, status: 'done' })
+    } catch (uploadError) {
+      if (signal.aborted) {
+        if (storageId && pendingStorageIds.current.has(storageId)) {
+          void discardUpload({ storageId }).catch(() => {})
+        }
+        return
+      }
+      updateUpload({
+        ...item,
+        status: 'error',
+        storageId,
+        retryable: true,
+        // The backend explains problems such as a folder that was deleted
+        message:
+          storageId && !(uploadError instanceof ConvexError)
+            ? 'The upload could not be finished. Retry to save this file.'
+            : fileErrorMessage(uploadError, 'Upload failed. Please retry.'),
+      })
+    }
+  }
+
   async function processUploads(items: UploadItem[]) {
     if (uploadLock.current) return
     uploadLock.current = true
@@ -161,54 +227,7 @@ function FileLibrary() {
     setError('')
     setNotice('')
     try {
-      for (const item of items) {
-        if (signal.aborted) break
-        if (item.status === 'error' && !item.retryable) continue
-        let storageId = item.status === 'error' ? item.storageId : null
-        try {
-          if (!storageId) {
-            updateUpload({ ...item, status: 'uploading', progress: 0 })
-            const url = await generateUploadUrl()
-            signal.throwIfAborted()
-            storageId = await uploadFile({
-              file: item.file,
-              url,
-              signal,
-              onProgress: (progress) =>
-                updateUpload({ ...item, status: 'uploading', progress }),
-            })
-          }
-          pendingStorageIds.current.add(storageId)
-          signal.throwIfAborted()
-          updateUpload({ ...item, status: 'saving', storageId })
-          await saveFile({
-            storageId,
-            originalName: item.file.name.trim(),
-            folderId: item.folderId ?? undefined,
-          })
-          pendingStorageIds.current.delete(storageId)
-          signal.throwIfAborted()
-          updateUpload({ ...item, status: 'done' })
-        } catch (uploadError) {
-          if (controller.signal.aborted) {
-            if (storageId && pendingStorageIds.current.has(storageId)) {
-              void discardUpload({ storageId }).catch(() => {})
-            }
-            break
-          }
-          updateUpload({
-            ...item,
-            status: 'error',
-            storageId,
-            retryable: true,
-            // The backend explains problems such as a folder that was deleted
-            message:
-              storageId && !(uploadError instanceof ConvexError)
-                ? 'The upload could not be finished. Retry to save this file.'
-                : fileErrorMessage(uploadError, 'Upload failed. Please retry.'),
-          })
-        }
-      }
+      await runUploadQueue(items, (item) => processUpload(item, signal), signal)
     } finally {
       uploadLock.current = false
       uploadController.current = null
@@ -376,9 +395,17 @@ function FileLibrary() {
         await removeFolder({ folderId: item._id })
         setNotice(`Folder "${item.name}" deleted.`)
       }}
+      onMissingThumbnail={addMissingThumbnail}
       onDismissError={() => setError('')}
       onLoadMore={() => loadMore(20)}
     />
+  )
+}
+
+// Gives up waiting after a while
+function wait(duration: number) {
+  return new Promise<null>((resolve) =>
+    setTimeout(() => resolve(null), duration),
   )
 }
 

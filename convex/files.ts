@@ -8,6 +8,7 @@ import type { Id } from './_generated/dataModel'
 import { mutation, query } from './_generated/server'
 import type { MutationCtx, QueryCtx } from './_generated/server'
 import { requireAdmin } from './lib/auth'
+import { isStorageInUse, isUsableThumbnail } from './lib/file_storage'
 import {
   getFileType,
   getFileNameError,
@@ -44,6 +45,7 @@ export const save = mutation({
     storageId: v.id('_storage'),
     originalName: v.string(),
     folderId: v.optional(v.id('folders')),
+    thumbnailId: v.optional(v.id('_storage')),
   },
   returns: v.id('files'),
   handler: async (ctx, args) => {
@@ -53,6 +55,10 @@ export const save = mutation({
       .withIndex('by_storageId', (q) => q.eq('storageId', args.storageId))
       .unique()
     if (existing) return existing._id
+    // Sharing one upload would let deleting either file break the other
+    if (await isStorageInUse(ctx, args.storageId)) {
+      throw new ConvexError('This upload is already in use.')
+    }
 
     if (args.folderId) await requireFolder(ctx, args.folderId)
     const originalName = validateName(args.originalName)
@@ -71,6 +77,16 @@ export const save = mutation({
       )
     }
 
+    // A missing thumbnail is only cosmetic, so a bad one never blocks the file.
+    // The scheduled cleanup removes the ones that are not used.
+    const thumbnailId =
+      type.kind === 'image' &&
+      args.thumbnailId &&
+      args.thumbnailId !== args.storageId &&
+      (await isUsableThumbnail(ctx, args.thumbnailId))
+        ? args.thumbnailId
+        : undefined
+
     return ctx.db.insert('files', {
       folderId: args.folderId,
       storageId: args.storageId,
@@ -80,7 +96,25 @@ export const save = mutation({
       contentType: type.contentType,
       size: metadata.size,
       uploadedBy: admin.email,
+      thumbnailId,
     })
+  },
+})
+
+// Admins add a thumbnail to an image that was uploaded without one
+export const setThumbnail = mutation({
+  args: { fileId: v.id('files'), thumbnailId: v.id('_storage') },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx)
+    const file = await ctx.db.get('files', args.fileId)
+    // Two open tabs can both create one, so keep whichever arrived first
+    if (!file || file.kind !== 'image' || file.thumbnailId) return null
+    if (!(await isUsableThumbnail(ctx, args.thumbnailId))) {
+      throw new ConvexError('This thumbnail cannot be used.')
+    }
+    await ctx.db.patch('files', file._id, { thumbnailId: args.thumbnailId })
+    return null
   },
 })
 
@@ -111,7 +145,10 @@ export const list = query({
     folderId: v.optional(v.union(v.id('folders'), v.null())),
   },
   returns: paginationResultValidator(
-    schema.doc('files').extend({ url: v.union(v.string(), v.null()) }),
+    schema.doc('files').extend({
+      url: v.union(v.string(), v.null()),
+      thumbnailUrl: v.union(v.string(), v.null()),
+    }),
   ),
   handler: async (ctx, args) => {
     await requireAdmin(ctx)
@@ -143,6 +180,9 @@ export const list = query({
         result.page.map(async (file) => ({
           ...file,
           url: await ctx.storage.getUrl(file.storageId),
+          thumbnailUrl: file.thumbnailId
+            ? await ctx.storage.getUrl(file.thumbnailId)
+            : null,
         })),
       ),
     }
@@ -192,6 +232,7 @@ export const remove = mutation({
     const file = await ctx.db.get('files', args.fileId)
     if (file) {
       await ctx.storage.delete(file.storageId)
+      if (file.thumbnailId) await ctx.storage.delete(file.thumbnailId)
       await ctx.db.delete('files', file._id)
     }
     return null
@@ -203,12 +244,8 @@ export const discardUpload = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     await requireAdmin(ctx)
-    const existing = await ctx.db
-      .query('files')
-      .withIndex('by_storageId', (q) => q.eq('storageId', args.storageId))
-      .unique()
     // A save may have succeeded even if its response never reached the browser.
-    if (existing) return null
+    if (await isStorageInUse(ctx, args.storageId)) return null
 
     if (await ctx.db.system.get('_storage', args.storageId)) {
       await ctx.storage.delete(args.storageId)
