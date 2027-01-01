@@ -10,7 +10,7 @@
     "convex:dev": "convex dev",
     "seed:admin": "node scripts/seed-admin.mjs",
     "generate-routes": "tsr generate",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "lint": "eslint",
     "test": "vitest run",

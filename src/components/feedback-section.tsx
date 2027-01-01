@@ -55,11 +55,7 @@ export function FeedbackSection({ language }: { language: Language }) {
                 <p className="feedback-feed-note" role="alert">
                   {copy.unavailable}
                 </p>
-                <button
-                  type="button"
-                  className="feedback-more"
-                  onClick={retry}
-                >
+                <button type="button" className="feedback-more" onClick={retry}>
                   {copy.retry}
                 </button>
               </div>

@@ -118,10 +118,14 @@ function Home() {
   const copy = landingCopy[language]
   const ui = uiCopy[language]
   const headerHidden = useHeaderHidden()
+  const [year, setYear] = useState<number>(import.meta.env.BUILD_YEAR)
 
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
+
+  // The HTML may have been built last year, so correct the year after loading
+  useEffect(() => setYear(new Date().getFullYear()), [])
 
   const sectionLinks = [
     { href: '#about', label: copy.introLabel },
@@ -344,7 +348,7 @@ function Home() {
 
           <div className="civic-footer-bottom">
             <span>
-              © {new Date().getFullYear()} {copy.footer}. {ui.copyright}
+              © {year} {copy.footer}. {ui.copyright}
             </span>
             <Link to="/admin/login" className="civic-footer-admin">
               <HugeiconsIcon icon={LockPasswordIcon} size={14} />
