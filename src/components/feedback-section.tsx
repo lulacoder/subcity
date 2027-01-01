@@ -40,7 +40,7 @@ export function FeedbackSection({ language }: { language: Language }) {
       lang={language}
       ref={sectionRef}
     >
-      <div className="civic-shell">
+      <div className="civic-shell feedback-layout">
         <header className="feedback-heading">
           <p className="civic-section-kicker">{copy.eyebrow}</p>
           <h2 className="civic-section-heading">{copy.title}</h2>

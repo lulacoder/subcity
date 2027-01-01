@@ -1,17 +1,13 @@
-import { ArrowLeft02Icon, LockPasswordIcon } from '@hugeicons/core-free-icons'
+import { ArrowLeft02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { BrandLogo } from '@/components/brand-logo'
 import { LanguageMenu } from '@/components/language-menu'
+import { Photo } from '@/components/photo'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { authClient } from '@/lib/auth-client'
 import type { Language } from '@/lib/landing-content'
@@ -25,17 +21,12 @@ const loginCopy: Record<
   Language,
   {
     backToPublic: string
-    badge: string
     title: string
     subtitle: string
-    lead: string
     emailLabel: string
-    emailPlaceholder: string
     passwordLabel: string
-    passwordPlaceholder: string
     submitButton: string
     submitting: string
-    securityNote: string
     showPassword: string
     hidePassword: string
     fallbackError: string
@@ -43,60 +34,47 @@ const loginCopy: Record<
 > = {
   am: {
     backToPublic: 'ወደ ዋናው ገጽ',
-    badge: 'ይፋዊ የአስተዳደር መድረክ',
     title: 'የአስተዳደር መግቢያ',
     subtitle: 'አቃቂ ቃሊቲ ክፍለ ከተማ',
-    lead: 'የወረዳ ማውጫዎችን እና ይፋዊ መረጃዎችን ለማስተዳደር የተፈቀደላቸው አስተዳዳሪዎች ይግቡ።',
-    emailLabel: 'የአስተዳዳሪ ኢሜይል',
-    emailPlaceholder: 'admin@akakikality.gov.et',
+    emailLabel: 'ኢሜይል',
     passwordLabel: 'የይለፍ ቃል',
-    passwordPlaceholder: '••••••••••••',
-    submitButton: 'ወደ ማውጫ አስተዳደር ግባ',
+    submitButton: 'ይግቡ',
     submitting: 'በማረጋገጥ ላይ…',
-    securityNote: 'ለተፈቀደላቸው ባለስልጣናት ብቻ • የተጠበቀ መግቢያ',
     showPassword: 'የይለፍ ቃል አሳይ',
     hidePassword: 'የይለፍ ቃል ደብቅ',
     fallbackError: 'መግባት አልተቻለም። እባክዎ ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።',
   },
   om: {
     backToPublic: 'Gara fuula duraatti',
-    badge: 'Waltajjii Bulchiinsaa Mootummaa',
     title: 'Karra Bulchiinsaa',
     subtitle: 'Kutaa Magaalaa Aqaaqii Qaallittii',
-    lead: 'Galmee aanaalee fi odeeffannoo uummataa bulchuuf eeyyama kan qaban qofa seenu.',
-    emailLabel: 'Imeelii bulchaa',
-    emailPlaceholder: 'admin@akakikality.gov.et',
+    emailLabel: 'Imeelii',
     passwordLabel: 'Jecha icciitii',
-    passwordPlaceholder: '••••••••••••',
-    submitButton: 'Gara Bulchiinsaatti Seeni',
+    submitButton: 'Seenaa',
     submitting: 'Mirkaneessaa jira…',
-    securityNote: 'Hoggantoota eeyyamameef qofa • Karra Eegamaa',
     showPassword: 'Jecha icciitii agarsiisi',
     hidePassword: 'Jecha icciitii dhoksi',
-    fallbackError: 'Seenuun hin danda’amne. Maaloo qunnamtii keessan mirkaneessaa ammas yaalaa.',
+    fallbackError:
+      'Seenuun hin danda’amne. Maaloo qunnamtii keessan mirkaneessaa ammas yaalaa.',
   },
   en: {
     backToPublic: 'Back to public site',
-    badge: 'Official Directory Portal',
-    title: 'Directory Sign In',
+    title: 'Admin sign in',
     subtitle: 'Akaki Kality Administration',
-    lead: 'Sign in with authorized credentials to manage public woreda directories and civic registries.',
-    emailLabel: 'Admin email',
-    emailPlaceholder: 'admin@akakikality.gov.et',
+    emailLabel: 'Email',
     passwordLabel: 'Password',
-    passwordPlaceholder: '••••••••••••',
-    submitButton: 'Access Admin Directory',
+    submitButton: 'Sign in',
     submitting: 'Signing in…',
-    securityNote: 'Authorized Personnel Only • Secure Civic Gateway',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
-    fallbackError: 'Could not sign in. Please check your connection and try again.',
+    fallbackError:
+      'Could not sign in. Please check your connection and try again.',
   },
 }
 
 function EyeIcon({ hidden }: { hidden: boolean }) {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M2.7 12s3.4-5.5 9.3-5.5S21.3 12 21.3 12 17.9 17.5 12 17.5 2.7 12 2.7 12Z"
         fill="none"
@@ -165,9 +143,7 @@ function AdminLogin() {
       await navigate({ to: '/admin' })
     } catch (signInError) {
       setError(
-        signInError instanceof Error
-          ? signInError.message
-          : copy.fallbackError,
+        signInError instanceof Error ? signInError.message : copy.fallbackError,
       )
     } finally {
       setIsSubmitting(false)
@@ -176,76 +152,57 @@ function AdminLogin() {
 
   return (
     <main className="admin-login-page">
-      <header className="admin-login-topbar">
-        <Link className="admin-login-back-link" to="/">
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={16} />
-          <span>{copy.backToPublic}</span>
-        </Link>
-        <LanguageMenu value={language} onChange={setLanguage} />
-      </header>
+      <div className="admin-login-panel">
+        <header className="admin-login-topbar">
+          <Link className="admin-login-back" to="/">
+            <HugeiconsIcon icon={ArrowLeft02Icon} size={18} />
+            <span>{copy.backToPublic}</span>
+          </Link>
+          <LanguageMenu value={language} onChange={setLanguage} />
+        </header>
 
-      <Card className="civic-elevated-card">
-        <CardHeader className="civic-login-header">
-          <div className="civic-login-emblem-wrap">
-            <BrandLogo
-              className="civic-login-emblem"
-              alt={copy.subtitle}
-            />
-          </div>
+        <div className="admin-login-body">
+          {/* The name is written right below, so the logo needs no text */}
+          <BrandLogo className="admin-login-logo" alt="" />
+          <h1>{copy.title}</h1>
+          <p className="admin-login-subtitle">{copy.subtitle}</p>
 
-          <div className="civic-portal-badge">
-            <span className="civic-portal-badge-dot" aria-hidden="true" />
-            <span>{copy.badge}</span>
-          </div>
-
-          <CardTitle className="civic-login-title">
-            {copy.title}
-          </CardTitle>
-          <p className="civic-login-subtitle">
-            {copy.subtitle}
-          </p>
-          <p className="civic-login-lead">
-            {copy.lead}
-          </p>
-        </CardHeader>
-
-        <CardContent className="civic-login-content">
           <form onSubmit={handleSubmit}>
-            <FieldGroup className="gap-3">
-              <Field>
-                <FieldLabel htmlFor="email" className="civic-field-label">
-                  <span>{copy.emailLabel}</span>
+            <FieldGroup className="gap-5">
+              <Field className="gap-2">
+                <FieldLabel htmlFor="email" className="admin-login-label">
+                  {copy.emailLabel}
                 </FieldLabel>
                 <Input
                   id="email"
                   name="email"
                   type="email"
-                  placeholder={copy.emailPlaceholder}
                   autoComplete="email"
                   required
-                  className="civic-input"
+                  className="admin-login-input"
                 />
               </Field>
 
-              <Field>
-                <FieldLabel htmlFor="password" className="civic-field-label">
-                  <span>{copy.passwordLabel}</span>
+              <Field className="gap-2">
+                <FieldLabel htmlFor="password" className="admin-login-label">
+                  {copy.passwordLabel}
                 </FieldLabel>
                 <div className="relative">
                   <Input
                     id="password"
                     name="password"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder={copy.passwordPlaceholder}
                     autoComplete="current-password"
                     minLength={8}
                     required
-                    className="civic-input pr-10"
+                    className="admin-login-input admin-login-input-password"
                   />
                   <button
                     type="button"
-                    className="civic-password-toggle"
-                    aria-label={showPassword ? copy.hidePassword : copy.showPassword}
+                    className="admin-login-password-toggle"
+                    aria-label={
+                      showPassword ? copy.hidePassword : copy.showPassword
+                    }
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((current) => !current)}
                   >
@@ -255,68 +212,32 @@ function AdminLogin() {
               </Field>
 
               {error && (
-                <div className="civic-error-banner" role="alert">
-                  <svg
-                    className="h-3.5 w-3.5 shrink-0 text-red-600"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span>{error}</span>
-                </div>
+                <p className="admin-login-error" role="alert">
+                  {error}
+                </p>
               )}
 
               <Button
                 type="submit"
-                size="lg"
-                className="civic-primary-button mt-0.5"
+                className="admin-login-submit"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? (
-                  <span className="inline-flex items-center gap-2">
-                    <svg
-                      className="h-3.5 w-3.5 animate-spin text-white"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      />
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                      />
-                    </svg>
-                    {copy.submitting}
-                  </span>
-                ) : (
-                  copy.submitButton
-                )}
+                {isSubmitting ? copy.submitting : copy.submitButton}
               </Button>
             </FieldGroup>
           </form>
+        </div>
+      </div>
 
-          <div className="civic-security-badge">
-            <HugeiconsIcon
-              icon={LockPasswordIcon}
-              size={13}
-              className="text-[#c88a18]"
-            />
-            <span>{copy.securityNote}</span>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Hidden on small screens, where lazy loading also skips the download */}
+      <div className="admin-login-photo">
+        <Photo
+          src="/images/subcity-office.webp"
+          alt=""
+          width={1080}
+          height={720}
+        />
+      </div>
     </main>
   )
 }

@@ -93,10 +93,81 @@ function FeedbackForm({ language }: { language: Language }) {
   }
 
   return (
-    <form className="feedback-form" onSubmit={(event) => void submit(event)}>
-      <h3>{copy.formTitle}</h3>
-
+    <form
+      className="feedback-form"
+      aria-label={copy.formTitle}
+      onSubmit={(event) => void submit(event)}
+    >
       {/* Fields lock while sending, so clearing them cannot lose newer text */}
+      <div className="feedback-choices">
+        <fieldset className="feedback-field" disabled={submitting}>
+          <legend>
+            {copy.ratingLabel}
+            {rating !== null && <small>{copy.starLabel(rating)}</small>}
+          </legend>
+          <div className="feedback-stars">
+            {RATINGS.map((value) => (
+              <label
+                key={value}
+                data-filled={rating !== null && value <= rating}
+                title={copy.starLabel(value)}
+              >
+                <input
+                  type="radio"
+                  name="rating"
+                  value={value}
+                  checked={rating === value}
+                  required
+                  aria-label={copy.starLabel(value)}
+                  onChange={() => setRating(value)}
+                />
+                <Star />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="feedback-field" disabled={submitting}>
+          <legend>
+            {copy.reactionLabel}
+            <small>{reaction ? copy.reactions[reaction] : copy.optional}</small>
+          </legend>
+          <div className="feedback-reactions">
+            {feedbackReactions.map((item) => (
+              <label key={item.value} title={copy.reactions[item.value]}>
+                {/* Picking the chosen reaction again clears it, since it is optional */}
+                <input
+                  type="radio"
+                  name="reaction"
+                  value={item.value}
+                  checked={reaction === item.value}
+                  aria-label={copy.reactions[item.value]}
+                  onChange={() => setReaction(item.value)}
+                  onClick={() => {
+                    if (reaction === item.value) setReaction(null)
+                  }}
+                />
+                <span aria-hidden="true">{item.emoji}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <label className="feedback-field">
+        <span>{copy.messageLabel}</span>
+        <textarea
+          name="message"
+          value={message}
+          placeholder={copy.messagePlaceholder}
+          maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
+          rows={5}
+          required
+          disabled={submitting}
+          onChange={(event) => setMessage(event.target.value)}
+        />
+      </label>
+
       <label className="feedback-field">
         <span>{copy.nameLabel}</span>
         <input
@@ -112,71 +183,6 @@ function FeedbackForm({ language }: { language: Language }) {
         />
       </label>
 
-      <fieldset className="feedback-field" disabled={submitting}>
-        <legend>{copy.ratingLabel}</legend>
-        <div className="feedback-stars">
-          {RATINGS.map((value) => (
-            <label
-              key={value}
-              data-filled={rating !== null && value <= rating}
-              title={copy.starLabel(value)}
-            >
-              <input
-                type="radio"
-                name="rating"
-                value={value}
-                checked={rating === value}
-                required
-                aria-label={copy.starLabel(value)}
-                onChange={() => setRating(value)}
-              />
-              <Star />
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="feedback-field" disabled={submitting}>
-        <legend>
-          {copy.reactionLabel} <small>({copy.optional})</small>
-        </legend>
-        <div className="feedback-reactions">
-          {feedbackReactions.map((item) => (
-            <label key={item.value} title={copy.reactions[item.value]}>
-              {/* Picking the chosen reaction again clears it, since it is optional */}
-              <input
-                type="radio"
-                name="reaction"
-                value={item.value}
-                checked={reaction === item.value}
-                aria-label={copy.reactions[item.value]}
-                onChange={() => setReaction(item.value)}
-                onClick={() => {
-                  if (reaction === item.value) setReaction(null)
-                }}
-              />
-              <span aria-hidden="true">{item.emoji}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <label className="feedback-field">
-        <span>{copy.messageLabel}</span>
-        <textarea
-          name="message"
-          value={message}
-          placeholder={copy.messagePlaceholder}
-          maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
-          rows={4}
-          required
-          disabled={submitting}
-          onChange={(event) => setMessage(event.target.value)}
-        />
-      </label>
-
-      <p className="feedback-public-note">{copy.publicNote}</p>
-
       {failure !== null && (
         <p className="feedback-form-error" role="alert">
           {feedbackErrorMessage(failure, language)}
@@ -186,9 +192,12 @@ function FeedbackForm({ language }: { language: Language }) {
         {sent ? copy.success : ''}
       </p>
 
-      <button type="submit" className="feedback-submit" disabled={submitting}>
-        {submitting ? copy.submitting : copy.submit}
-      </button>
+      <div className="feedback-form-footer">
+        <p>{copy.publicNote}</p>
+        <button type="submit" className="feedback-submit" disabled={submitting}>
+          {submitting ? copy.submitting : copy.submit}
+        </button>
+      </div>
     </form>
   )
 }
@@ -317,32 +326,27 @@ function FeedbackFeed({ language }: { language: Language }) {
                   newestAtLoad !== null && item._creationTime > newestAtLoad
                 }
               >
-                <span className="feedback-avatar" aria-hidden="true">
-                  {Array.from(item.name).at(0)?.toUpperCase()}
-                </span>
-                <div>
-                  <div className="feedback-card-heading">
-                    <strong>{item.name}</strong>
-                    <time dateTime={new Date(item._creationTime).toISOString()}>
-                      {formatFeedbackTime(item._creationTime, now, language)}
-                    </time>
-                  </div>
-                  <div className="feedback-card-rating">
-                    <StarRow
-                      rating={item.rating}
-                      label={copy.starLabel(item.rating)}
-                    />
-                    {reaction && (
-                      <span
-                        role="img"
-                        aria-label={copy.reactions[reaction.value]}
-                      >
-                        {reaction.emoji}
-                      </span>
-                    )}
-                  </div>
-                  <p>{item.message}</p>
+                <div className="feedback-card-heading">
+                  <strong>{item.name}</strong>
+                  <time dateTime={new Date(item._creationTime).toISOString()}>
+                    {formatFeedbackTime(item._creationTime, now, language)}
+                  </time>
                 </div>
+                <div className="feedback-card-rating">
+                  <StarRow
+                    rating={item.rating}
+                    label={copy.starLabel(item.rating)}
+                  />
+                  {reaction && (
+                    <span
+                      role="img"
+                      aria-label={copy.reactions[reaction.value]}
+                    >
+                      {reaction.emoji}
+                    </span>
+                  )}
+                </div>
+                <p>{item.message}</p>
               </li>
             )
           })}
@@ -369,13 +373,12 @@ function FeedbackFeed({ language }: { language: Language }) {
 }
 
 // Connects the feedback form and the live list to the public backend
+// Both are placed by the grid in FeedbackSection, so they have no wrapper
 export function FeedbackPanel({ language }: { language: Language }) {
   return (
     <ConvexProvider client={publicConvexClient}>
-      <div className="feedback-layout">
-        <FeedbackForm language={language} />
-        <FeedbackFeed language={language} />
-      </div>
+      <FeedbackForm language={language} />
+      <FeedbackFeed language={language} />
     </ConvexProvider>
   )
 }

@@ -1,50 +1,48 @@
 .feedback-section {
-  border-top: 1px solid rgba(6, 42, 74, 0.08);
-  background: linear-gradient(180deg, #f7fafc, var(--civic-blue-light));
+  border-top: 1px solid var(--civic-border);
+  background: white;
 }
 
-.feedback-heading {
-  max-width: 720px;
-  margin-bottom: clamp(36px, 5vw, 60px);
+/* Heading beside the form, with the published feedback across the full width */
+.feedback-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(56px, 7vw, 88px) clamp(40px, 7vw, 96px);
+  align-items: start;
 }
 
 .feedback-heading > p:last-child {
-  max-width: 620px;
+  max-width: 440px;
   margin: 22px 0 0;
   color: var(--civic-muted);
   line-height: 1.75;
 }
 
-.feedback-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(32px, 5vw, 64px);
-  align-items: start;
+/* The column is narrower than in other sections, so the title is too */
+.civic-home .feedback-heading .civic-section-heading {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
 }
 
 /* Holds the space of the form while it loads, so the page does not jump */
 .feedback-placeholder {
-  min-height: 640px;
+  min-height: 560px;
 }
 
 .feedback-form {
   display: grid;
-  gap: 22px;
-  padding: clamp(22px, 3vw, 34px);
-  border: 1px solid var(--civic-border);
-  border-top: 4px solid var(--civic-gold-bright);
-  border-radius: 6px 6px 28px 6px;
-  background: white;
-  box-shadow: 0 22px 50px rgba(6, 42, 74, 0.09);
+  gap: 26px;
+  min-width: 0;
 }
 
-.feedback-form h3,
-.feedback-feed h3 {
-  margin: 0;
-  color: var(--civic-navy);
-  font-size: 1.25rem;
-  font-weight: 720;
-  line-height: 1.35;
+/* Side by side only where both rows of buttons fit */
+.feedback-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+}
+
+.feedback-choices > .feedback-field {
+  flex: 1 1 250px;
 }
 
 .feedback-field {
@@ -60,8 +58,8 @@
 .feedback-field > legend {
   padding: 0;
   color: var(--civic-ink);
-  font-size: 0.86rem;
-  font-weight: 680;
+  font-size: 0.94rem;
+  font-weight: 650;
 }
 
 .feedback-field > legend {
@@ -69,18 +67,19 @@
 }
 
 .feedback-field legend small {
+  margin-left: 9px;
   color: var(--civic-muted);
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: 0.86rem;
+  font-weight: 400;
 }
 
 .feedback-field input[type='text'],
 .feedback-field textarea {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #b4c9d8;
-  border-radius: 5px;
-  background: #fbfdfe;
+  border: 1px solid #8fa9bc;
+  border-radius: 4px;
+  background: white;
   color: var(--civic-ink);
   font: inherit;
   /* Smaller text makes phones zoom in when the field is focused */
@@ -89,7 +88,8 @@
 }
 
 .feedback-field textarea {
-  min-height: 116px;
+  display: block;
+  min-height: 140px;
   resize: vertical;
 }
 
@@ -108,7 +108,6 @@
 .feedback-stars,
 .feedback-reactions {
   display: flex;
-  flex-wrap: wrap;
 }
 
 .feedback-stars {
@@ -116,40 +115,43 @@
   margin-left: -6px;
 }
 
-.feedback-reactions {
-  gap: 9px;
-}
-
 .feedback-stars label,
 .feedback-reactions label {
   position: relative;
   display: grid;
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   place-items: center;
-  border-radius: 50%;
   cursor: pointer;
 }
 
-.feedback-stars label {
-  color: #c3d1dc;
-  transition: color 120ms ease;
+.feedback-stars svg {
+  width: 36px;
+  height: 36px;
 }
 
-.feedback-stars label[data-filled='true'] {
-  color: var(--civic-gold);
+/* Empty stars are outlines, so they do not look like a low rating */
+.feedback-stars path {
+  fill: transparent;
+  stroke: #7c95a8;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition:
+    fill 120ms ease,
+    stroke 120ms ease;
+}
+
+.feedback-stars label[data-filled='true'] path {
+  fill: var(--civic-gold);
+  stroke: var(--civic-gold);
 }
 
 @media (hover: hover) {
-  .feedback-stars label:hover,
-  .feedback-stars label:has(~ label:hover) {
-    color: var(--civic-gold-bright);
+  .feedback-stars label:hover path,
+  .feedback-stars label:has(~ label:hover) path {
+    fill: var(--civic-gold-bright);
+    stroke: var(--civic-gold);
   }
-}
-
-.feedback-stars svg {
-  width: 32px;
-  height: 32px;
 }
 
 .feedback-stars input,
@@ -163,26 +165,29 @@
   cursor: pointer;
 }
 
+.feedback-reactions {
+  justify-self: start;
+  border: 1px solid #8fa9bc;
+  border-radius: 4px;
+}
+
 .feedback-reactions label {
-  border: 1px solid var(--civic-border);
-  background: #f4f8fb;
-  font-size: 1.35rem;
+  height: 46px;
+  font-size: 1.3rem;
   line-height: 1;
-  transition:
-    border-color 120ms ease,
-    background 120ms ease,
-    transform 120ms ease;
+}
+
+.feedback-reactions label + label {
+  border-left: 1px solid var(--civic-border);
 }
 
 .feedback-reactions label:hover {
-  border-color: var(--civic-blue);
+  background: #f0f6fa;
 }
 
 .feedback-reactions label:has(input:checked) {
-  border-color: var(--civic-blue);
   background: var(--civic-blue-light);
-  box-shadow: inset 0 0 0 1px var(--civic-blue);
-  transform: scale(1.08);
+  box-shadow: inset 0 0 0 2px var(--civic-blue);
 }
 
 .feedback-stars label:has(input:focus-visible),
@@ -193,51 +198,55 @@
   outline-offset: 2px;
 }
 
-.feedback-public-note {
-  margin: 0;
-  color: var(--civic-muted);
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-
 .feedback-form-error,
 .feedback-form-success {
   margin: 0;
-  padding: 11px 14px;
-  border-radius: 5px;
-  font-size: 0.86rem;
+  font-size: 0.94rem;
   line-height: 1.55;
 }
 
 .feedback-form-error {
-  border: 1px solid #f4c6c1;
-  background: #fff3f2;
   color: #a81f15;
 }
 
 .feedback-form-success {
-  border: 1px solid #c5e5d4;
-  background: #effaf4;
   color: #1f5a3c;
+  font-weight: 600;
 }
 
+/* Takes no row in the form until there is something to say */
 .feedback-form-success:empty {
   position: absolute;
-  padding: 0;
-  border: 0;
+}
+
+.feedback-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.feedback-form-footer p {
+  max-width: 340px;
+  margin: 0;
+  color: var(--civic-muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
 }
 
 .feedback-submit,
 .feedback-more {
   min-height: 48px;
-  padding: 0 24px;
-  border-radius: 5px;
+  border-radius: 4px;
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 720;
+  font-size: 0.94rem;
+  font-weight: 650;
 }
 
 .feedback-submit {
+  flex-shrink: 0;
+  min-width: 148px;
+  padding: 0 28px;
   border: 0;
   background: var(--civic-blue);
   color: white;
@@ -261,6 +270,7 @@
 }
 
 .feedback-feed {
+  grid-column: 1 / -1;
   min-width: 0;
 }
 
@@ -270,8 +280,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--civic-border);
+}
+
+.feedback-feed h3 {
+  margin: 0;
+  color: var(--civic-navy);
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.35;
 }
 
 .feedback-summary {
@@ -295,7 +311,7 @@
 
 .feedback-summary small {
   color: var(--civic-muted);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 
 .feedback-star-row {
@@ -318,47 +334,24 @@
 }
 
 .feedback-feed-note {
-  margin: 20px 0 0;
-  padding: 28px 22px;
-  border: 1px dashed #b4c9d8;
-  border-radius: 6px;
+  margin: 12px 0 0;
   color: var(--civic-muted);
   line-height: 1.65;
-  text-align: center;
-}
-
-.feedback-feed-failure {
-  display: grid;
-  gap: 12px;
 }
 
 .feedback-list {
   display: grid;
-  gap: 14px;
-  margin: 20px 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(40px, 7vw, 96px);
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .feedback-card {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 15px;
-  padding: 20px;
-  border: 1px solid var(--civic-border);
-  border-radius: 6px;
-  background: white;
-}
-
-.feedback-avatar {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--civic-navy);
-  color: white;
-  font-weight: 700;
+  min-width: 0;
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--civic-border);
 }
 
 .feedback-card-heading {
@@ -372,14 +365,14 @@
 .feedback-card-heading strong {
   min-width: 0;
   color: var(--civic-navy);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
 .feedback-card-heading time {
   color: var(--civic-muted);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
 }
 
 .feedback-card-rating {
@@ -391,24 +384,25 @@
 }
 
 .feedback-card p {
-  margin: 11px 0 0;
+  margin: 12px 0 0;
   color: #2f4d64;
-  font-size: 0.93rem;
+  font-size: 1rem;
   line-height: 1.7;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
 .feedback-more {
-  width: 100%;
   margin-top: 16px;
-  border: 1px solid #9dbbd0;
+  padding: 0 24px;
+  border: 1px solid #8fa9bc;
   background: white;
   color: var(--civic-navy);
 }
 
 .feedback-more:hover:not(:disabled) {
   border-color: var(--civic-blue);
+  color: var(--civic-blue);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -420,20 +414,33 @@
 @keyframes feedback-arrive {
   from {
     opacity: 0;
-    background: #fff8e5;
     transform: translateY(-10px);
   }
 }
 
 @media (max-width: 900px) {
-  .feedback-layout {
+  .feedback-layout,
+  .feedback-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feedback-layout {
+    row-gap: 40px;
+  }
+
+  .feedback-feed {
+    margin-top: 24px;
   }
 }
 
-@media (max-width: 560px) {
-  .feedback-card {
-    padding: 16px;
-    gap: 12px;
+@media (max-width: 600px) {
+  .feedback-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .feedback-form-footer p {
+    max-width: none;
   }
 }
