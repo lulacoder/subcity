@@ -13,19 +13,19 @@ const languages: Array<{
     key: 'am',
     short: 'አማ',
     label: 'አማርኛ',
-    flag: 'https://flagcdn.com/w40/et.png',
+    flag: '/images/flags/et.png',
   },
   {
     key: 'om',
     short: 'OR',
     label: 'Afaan Oromoo',
-    flag: 'https://flagcdn.com/w40/et.png',
+    flag: '/images/flags/et.png',
   },
   {
     key: 'en',
     short: 'EN',
     label: 'English',
-    flag: 'https://flagcdn.com/w40/gb.png',
+    flag: '/images/flags/gb.png',
   },
 ]
 

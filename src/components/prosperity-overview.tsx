@@ -1,6 +1,7 @@
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 
+import { Photo } from '@/components/photo'
 import { prosperityContent } from '@/lib/prosperity-content'
 import type { Language } from '@/lib/landing-content'
 import '@/prosperity-overview.css'
@@ -19,23 +20,19 @@ export function ProsperityOverview({ language }: { language: Language }) {
 
         <div className="prosperity-photo-grid" aria-label={content.eyebrow}>
           <figure>
-            <img
+            <Photo
               src="/images/community-welcome.webp"
               alt={content.photoAltOne}
               width={1080}
               height={720}
-              loading="lazy"
-              decoding="async"
             />
           </figure>
           <figure className="prosperity-photo-featured">
-            <img
+            <Photo
               src="/images/cultural-celebration.webp"
               alt={content.photoAltTwo}
               width={1080}
               height={720}
-              loading="lazy"
-              decoding="async"
             />
           </figure>
         </div>

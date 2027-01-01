@@ -9,6 +9,7 @@ import { FeedbackWidget } from '@/components/feedback-widget'
 import { FooterSocialLinks } from '@/components/footer-social-links'
 import { LanguageMenu } from '@/components/language-menu'
 import { LeadershipSection } from '@/components/leadership-section'
+import { Photo } from '@/components/photo'
 import { ProsperityOverview } from '@/components/prosperity-overview'
 import { feedbackCopy } from '@/lib/feedback-content'
 import { galleryImages, landingCopy } from '@/lib/landing-content'
@@ -241,31 +242,25 @@ function Home() {
 
           <div className="civic-about-media">
             <figure>
-              <img
+              <Photo
                 src="/images/rebika/facility-collage.webp"
                 alt="Public facilities and community infrastructure"
-                loading="lazy"
-                decoding="async"
                 width={520}
                 height={520}
               />
             </figure>
             <figure>
-              <img
+              <Photo
                 src="/images/rebika/public-square.webp"
                 alt="Public square and administration buildings"
-                loading="lazy"
-                decoding="async"
                 width={520}
                 height={346}
               />
             </figure>
             <figure>
-              <img
+              <Photo
                 src="/images/rebika/development-collage.webp"
                 alt="Development projects and public services"
-                loading="lazy"
-                decoding="async"
                 width={480}
                 height={480}
               />
@@ -294,11 +289,9 @@ function Home() {
           <div className="civic-gallery-grid">
             {galleryImages.slice(0, 6).map((image) => (
               <figure key={image.src}>
-                <img
+                <Photo
                   src={image.src}
                   alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
                   width={520}
                   height={347}
                 />
