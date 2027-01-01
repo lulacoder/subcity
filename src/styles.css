@@ -4,6 +4,7 @@
 @import '@fontsource-variable/figtree';
 @import '@fontsource-variable/newsreader';
 @import '@fontsource-variable/noto-serif-ethiopic';
+@import './fonts/site-fonts.css';
 
 @custom-variant dark (&:is(.dark *));
 

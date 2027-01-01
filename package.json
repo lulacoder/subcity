@@ -11,6 +11,7 @@
     "seed:admin": "node scripts/seed-admin.mjs",
     "generate-routes": "tsr generate",
     "build": "vite build && node scripts/prerender.mjs",
+    "fonts:subset": "node scripts/subset-fonts.mjs",
     "preview": "vite preview",
     "lint": "eslint",
     "test": "vitest run",
