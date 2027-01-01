@@ -6,7 +6,7 @@ import {
   useQuery,
 } from 'convex/react'
 import { ConvexError } from 'convex/values'
-import { useDeferredValue, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -27,6 +27,7 @@ import {
   isUploadFolderMissing,
   searchFolders,
 } from '@/lib/folders'
+import { useSettledSearch } from '@/lib/use-settled-search'
 
 export const Route = createFileRoute('/admin/files')({
   // Keeps the open folder in the URL so links and the Back button work
@@ -73,7 +74,7 @@ function FileLibraryPage() {
 function FileLibrary() {
   const { folder: folderParam } = Route.useSearch()
   const [search, setSearch] = useState('')
-  const deferredSearch = useDeferredValue(search.trim())
+  const settledSearch = useSettledSearch(search.trim())
   const [kind, setKind] = useState<FileKind | 'all'>('all')
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [uploading, setUploading] = useState(false)
@@ -102,23 +103,24 @@ function FileLibrary() {
   const folders = useQuery(api.folders.list, {})
   const folder = folders?.find((item) => item._id === folderParam) ?? null
   const folderMissing = Boolean(folderParam && folders && !folder)
-  const searching = Boolean(deferredSearch)
+  const searching = Boolean(settledSearch)
   // Folders have no file type, so a type filter leaves them out of a search
   const visibleFolders = !folders
     ? []
     : !searching
       ? getChildFolders(folders, folder?._id ?? null)
       : kind === 'all'
-        ? searchFolders(folders, deferredSearch)
+        ? searchFolders(folders, settledSearch)
         : []
 
   const { results, status, loadMore } = usePaginatedQuery(
     api.files.list,
-    // Query only once the ID from the URL matches a real folder
-    !folders || folderMissing
+    // The top level loads together with the folders, while an ID from the URL
+    // must match a real folder first
+    folderParam && !folder
       ? 'skip'
       : {
-          search: deferredSearch || undefined,
+          search: settledSearch || undefined,
           kind: kind === 'all' ? undefined : kind,
           folderId: folder?._id ?? null,
         },
