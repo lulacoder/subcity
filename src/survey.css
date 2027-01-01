@@ -1,23 +1,4 @@
 /* Public survey forms */
-.feedback-fab {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 45;
-  min-height: 48px;
-  padding-inline: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  background: var(--crimson-800);
-  color: #fff;
-  box-shadow: 0 14px 35px rgba(7, 59, 104, 0.32);
-  font-weight: 700;
-}
-
-.feedback-fab:hover {
-  background: var(--crimson-900);
-}
-
 .survey-panel {
   width: min(560px, calc(100vw - 24px));
   max-width: 560px;
@@ -236,10 +217,6 @@
 }
 
 @media (max-width: 760px) {
-  .feedback-fab {
-    right: 14px;
-    bottom: 14px;
-  }
   .survey-form {
     padding: 22px 18px;
   }
