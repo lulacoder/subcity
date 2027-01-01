@@ -7,7 +7,6 @@ import {
 } from 'convex/react'
 import { ConvexError } from 'convex/values'
 import { useDeferredValue, useEffect, useRef, useState } from 'react'
-import { z } from 'zod'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -29,11 +28,12 @@ import {
   searchFolders,
 } from '@/lib/folders'
 
-const fileSearch = z.object({ folder: z.string().optional().catch(undefined) })
-
 export const Route = createFileRoute('/admin/files')({
   // Keeps the open folder in the URL so links and the Back button work
-  validateSearch: (search): { folder?: string } => fileSearch.parse(search),
+  // Every page downloads this check, so it stays free of the zod library
+  validateSearch: (search): { folder?: string } => ({
+    folder: typeof search.folder === 'string' ? search.folder : undefined,
+  }),
   component: FileLibraryPage,
 })
 
