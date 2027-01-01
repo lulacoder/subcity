@@ -185,7 +185,7 @@
       white 46%,
       rgba(255, 255, 255, 0.18)
     ),
-    url('/images/rebika/brand-pattern.jpeg') center / cover no-repeat,
+    url('/images/rebika/brand-pattern.webp') center / cover no-repeat,
     #f8fafb;
 }
 
@@ -273,7 +273,7 @@
       rgba(247, 250, 252, 0.93) 52%,
       rgba(247, 250, 252, 0.56) 100%
     ),
-    url('/images/rebika/brand-pattern.jpeg') center right / cover no-repeat,
+    url('/images/rebika/brand-pattern.webp') center right / cover no-repeat,
     #f7fafc;
 }
 

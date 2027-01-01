@@ -11,6 +11,12 @@ const dist = path.join(root, 'dist')
 const serverDir = path.join(root, 'node_modules/.cache/prerender')
 const manifestPath = path.join(dist, '.vite/manifest.json')
 const HOME_ROUTE = 'src/routes/index.tsx?tsr-split=component'
+// The fonts and the background that the top of the page shows first
+const FONTS = [
+  'noto-serif-ethiopic-site.woff2',
+  'figtree-latin-wght-normal.woff2',
+]
+const HERO_IMAGE = '/images/rebika/brand-pattern.webp'
 const EMPTY_ROOT = '<div id="app"></div>'
 
 // Builds the home page for Node and returns its HTML
@@ -31,6 +37,15 @@ async function renderHome() {
   const entry = pathToFileURL(path.join(serverDir, 'prerender.js')).href
   const page = await import(entry)
   return page.renderHome()
+}
+
+// Finds the published name of a font, wherever pnpm keeps its package
+function findFont(manifest, name) {
+  const entry = Object.values(manifest).find(
+    (chunk) => chunk.src && path.basename(chunk.src) === name,
+  )
+  if (!entry) throw new Error(`"${name}" is missing from the build manifest.`)
+  return entry.file
 }
 
 // Lists the scripts and styles the home page needs beyond the shared entry
@@ -66,6 +81,11 @@ if (!html.includes('<h1')) {
 
 // Naming these files up front saves a round trip after the main script runs
 const tags = [
+  `<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${HERO_IMAGE}">`,
+  ...FONTS.map(
+    (font) =>
+      `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${findFont(manifest, font)}">`,
+  ),
   ...styles.map(
     (file) => `<link rel="stylesheet" crossorigin href="/${file}">`,
   ),
