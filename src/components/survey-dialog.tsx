@@ -11,6 +11,7 @@ import {
 import type { Language } from '@/lib/landing-content'
 import { surveyCopy } from '@/lib/surveys'
 import type { PublicSurvey } from '@/lib/surveys'
+import '@/survey.css'
 
 // Shows the floating button and opens the featured survey in a dialog
 export function SurveyDialog({

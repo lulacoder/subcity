@@ -25,6 +25,9 @@ import {
 } from '@/components/ui/dialog'
 import { BrandLogo } from '@/components/brand-logo'
 import { authClient } from '@/lib/auth-client'
+// The order matters, since later files refine the earlier ones
+import '@/survey.css'
+import '@/admin-base.css'
 import '@/admin-modern.css'
 
 function MenuIcon() {

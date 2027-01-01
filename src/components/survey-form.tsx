@@ -5,6 +5,7 @@ import { surveyCopy } from '@/lib/surveys'
 import type { PublicSurvey } from '@/lib/surveys'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import '@/survey.css'
 
 type SurveyFormProps = {
   survey: PublicSurvey

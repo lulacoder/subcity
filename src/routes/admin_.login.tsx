@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { authClient } from '@/lib/auth-client'
 import type { Language } from '@/lib/landing-content'
+import '@/admin-login.css'
 
 export const Route = createFileRoute('/admin_/login')({
   component: AdminLogin,

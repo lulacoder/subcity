@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { SurveyForm } from '@/components/survey-form'
 import type { Language } from '@/lib/landing-content'
 import { fetchPublicSurvey } from '@/lib/surveys'
+import '@/survey.css'
 
 export const Route = createFileRoute('/surveys/$slug')({
   component: PublicSurveyPage,
