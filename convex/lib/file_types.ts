@@ -1,5 +1,7 @@
 export const MAX_FILE_SIZE = 25 * 1024 * 1024
 export const MAX_FILE_NAME_LENGTH = 180
+export const MAX_THUMBNAIL_SIZE = 32 * 1024
+export const THUMBNAIL_CONTENT_TYPE = 'image/jpeg'
 
 const fileTypes = [
   {

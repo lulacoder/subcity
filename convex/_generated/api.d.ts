@@ -18,6 +18,7 @@ import type * as folders from "../folders.js";
 import type * as http from "../http.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_feedback from "../lib/feedback.js";
+import type * as lib_file_storage from "../lib/file_storage.js";
 import type * as lib_file_types from "../lib/file_types.js";
 import type * as lib_folders from "../lib/folders.js";
 import type * as lib_links from "../lib/links.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "lib/auth": typeof lib_auth;
   "lib/feedback": typeof lib_feedback;
+  "lib/file_storage": typeof lib_file_storage;
   "lib/file_types": typeof lib_file_types;
   "lib/folders": typeof lib_folders;
   "lib/links": typeof lib_links;

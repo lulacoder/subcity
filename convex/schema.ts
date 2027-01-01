@@ -81,8 +81,11 @@ export default defineSchema({
     contentType: v.string(),
     size: v.number(),
     uploadedBy: v.string(),
+    // A tiny JPEG for the library list, missing until a browser creates it
+    thumbnailId: v.optional(v.id('_storage')),
   })
     .index('by_storageId', ['storageId'])
+    .index('by_thumbnailId', ['thumbnailId'])
     .index('by_kind', ['kind'])
     // eslint-disable-next-line @convex-dev/no-duplicate-indexes -- Folder listings need newest-first order, which the kind index cannot give.
     .index('by_folderId', ['folderId'])

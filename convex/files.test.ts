@@ -6,7 +6,12 @@ import { z } from 'zod'
 
 import { api, components, internal } from './_generated/api'
 import authSchema from './betterAuth/schema'
-import { getFileNameError, getFileType, MAX_FILE_SIZE } from './lib/file_types'
+import {
+  getFileNameError,
+  getFileType,
+  MAX_FILE_SIZE,
+  MAX_THUMBNAIL_SIZE,
+} from './lib/file_types'
 import schema from './schema'
 
 const modules = import.meta.glob([
@@ -135,6 +140,12 @@ describe('admin file library', () => {
         ).rejects.toThrow()
         await expect(
           client.mutation(api.files.discardUpload, { storageId }),
+        ).rejects.toThrow()
+        await expect(
+          client.mutation(api.files.setThumbnail, {
+            fileId,
+            thumbnailId: storageId,
+          }),
         ).rejects.toThrow()
       }
 
@@ -358,6 +369,107 @@ describe('admin file library', () => {
     await expect(
       admin.mutation(api.files.rename, { fileId, name: 'Missing.pdf' }),
     ).rejects.toThrow('not found')
+  })
+
+  test('keeps a thumbnail with its image and deletes both together', async () => {
+    const { t, admin, upload } = await setup()
+    const thumbnailId = await upload('thumbnail.jpg')
+    const fileId = await admin.mutation(api.files.save, {
+      storageId: await upload('photo.png'),
+      originalName: 'photo.png',
+      thumbnailId,
+    })
+    const url = await t.run((ctx) => ctx.storage.getUrl(thumbnailId))
+    expect(url).not.toBeNull()
+    expect(
+      (await admin.query(api.files.list, { paginationOpts })).page[0],
+    ).toMatchObject({ thumbnailId, thumbnailUrl: url })
+
+    // Discarding must not take away a thumbnail that is in use
+    await admin.mutation(api.files.discardUpload, { storageId: thumbnailId })
+    expect(await t.run((ctx) => ctx.storage.getUrl(thumbnailId))).not.toBeNull()
+
+    await admin.mutation(api.files.remove, { fileId })
+    expect(await t.run((ctx) => ctx.storage.get(thumbnailId))).toBeNull()
+  })
+
+  test('saves the file without a thumbnail that cannot be used', async () => {
+    const { t, admin, save, upload } = await setup()
+    const other = await save('other.jpg')
+    const taken = await upload('thumbnail.jpg')
+    await admin.mutation(api.files.setThumbnail, {
+      fileId: other.fileId,
+      thumbnailId: taken,
+    })
+    const own = await upload('photo.jpg')
+    const deleted = await upload('thumbnail.jpg')
+    await t.run((ctx) => ctx.storage.delete(deleted))
+
+    const cases: Array<[string, typeof own, typeof own]> = [
+      ['photo.jpg', own, own],
+      ['photo.jpg', await upload('photo.jpg'), deleted],
+      ['photo.jpg', await upload('photo.jpg'), other.storageId],
+      ['photo.jpg', await upload('photo.jpg'), taken],
+      ['photo.jpg', await upload('photo.jpg'), await upload('large.png')],
+      [
+        'photo.jpg',
+        await upload('photo.jpg'),
+        await upload('large.jpg', 'image/jpeg', MAX_THUMBNAIL_SIZE + 1),
+      ],
+      ['report.pdf', await upload('report.pdf'), await upload('small.jpg')],
+    ]
+    for (const [originalName, storageId, thumbnailId] of cases) {
+      const fileId = await admin.mutation(api.files.save, {
+        storageId,
+        originalName,
+        thumbnailId,
+      })
+      const file = await t.run((ctx) => ctx.db.get('files', fileId))
+      expect(file).not.toBeNull()
+      expect(file?.thumbnailId).toBeUndefined()
+    }
+  })
+
+  test('adds a missing thumbnail once, and only to images', async () => {
+    const { t, admin, save, upload } = await setup()
+    const image = await save('photo.jpg')
+    const pdf = await save('report.pdf')
+    const first = await upload('first.jpg')
+    const second = await upload('second.jpg')
+
+    await expect(
+      admin.mutation(api.files.setThumbnail, {
+        fileId: image.fileId,
+        thumbnailId: pdf.storageId,
+      }),
+    ).rejects.toThrow('cannot be used')
+    for (const thumbnailId of [first, second]) {
+      for (const { fileId } of [image, pdf]) {
+        await admin.mutation(api.files.setThumbnail, { fileId, thumbnailId })
+      }
+    }
+    expect(
+      (await t.run((ctx) => ctx.db.get('files', image.fileId)))?.thumbnailId,
+    ).toBe(first)
+    expect(
+      (await t.run((ctx) => ctx.db.get('files', pdf.fileId)))?.thumbnailId,
+    ).toBeUndefined()
+  })
+
+  test('scheduled cleanup keeps thumbnails in use and removes unused ones', async () => {
+    vi.useFakeTimers()
+    const { t, admin, save, upload } = await setup()
+    const { fileId } = await save('photo.jpg')
+    const used = await upload('used.jpg')
+    const unused = await upload('unused.jpg')
+    await admin.mutation(api.files.setThumbnail, { fileId, thumbnailId: used })
+
+    await t.mutation(internal.file_cleanup.removeAbandonedUploads, {
+      before: Date.now() + 1000,
+    })
+    await t.finishAllScheduledFunctions(() => vi.runAllTimers())
+    expect(await t.run((ctx) => ctx.storage.getUrl(used))).not.toBeNull()
+    expect(await t.run((ctx) => ctx.storage.get(unused))).toBeNull()
   })
 
   test('scheduled cleanup removes only unregistered files older than 24 hours', async () => {

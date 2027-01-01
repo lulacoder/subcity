@@ -2,6 +2,7 @@ import { v } from 'convex/values'
 
 import { internal } from './_generated/api'
 import { internalMutation } from './_generated/server'
+import { isStorageInUse } from './lib/file_storage'
 
 const UPLOAD_GRACE_PERIOD = 24 * 60 * 60 * 1000
 
@@ -18,11 +19,9 @@ export const removeAbandonedUploads = internalMutation({
       .paginate({ cursor: args.cursor ?? null, numItems: 50 })
 
     for (const file of batch.page) {
-      const registered = await ctx.db
-        .query('files')
-        .withIndex('by_storageId', (q) => q.eq('storageId', file._id))
-        .unique()
-      if (!registered) await ctx.storage.delete(file._id)
+      if (!(await isStorageInUse(ctx, file._id))) {
+        await ctx.storage.delete(file._id)
+      }
     }
 
     if (!batch.isDone) {
