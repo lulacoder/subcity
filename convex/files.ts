@@ -55,6 +55,10 @@ export const save = mutation({
       .withIndex('by_storageId', (q) => q.eq('storageId', args.storageId))
       .unique()
     if (existing) return existing._id
+    // Sharing one upload would let deleting either file break the other
+    if (await isStorageInUse(ctx, args.storageId)) {
+      throw new ConvexError('This upload is already in use.')
+    }
 
     if (args.folderId) await requireFolder(ctx, args.folderId)
     const originalName = validateName(args.originalName)

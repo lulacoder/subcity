@@ -393,6 +393,28 @@ describe('admin file library', () => {
     expect(await t.run((ctx) => ctx.storage.get(thumbnailId))).toBeNull()
   })
 
+  test('refuses to save the thumbnail of one image as another file', async () => {
+    const { t, admin, save, upload } = await setup()
+    const { fileId, storageId } = await save('photo.jpg')
+    const thumbnailId = await upload('thumbnail.jpg')
+    await admin.mutation(api.files.setThumbnail, { fileId, thumbnailId })
+
+    await expect(
+      admin.mutation(api.files.save, {
+        storageId: thumbnailId,
+        originalName: 'copy.jpg',
+      }),
+    ).rejects.toThrow('already in use')
+    expect(await t.run((ctx) => ctx.storage.getUrl(thumbnailId))).not.toBeNull()
+    // Saving the same original again is still a safe retry
+    expect(
+      await admin.mutation(api.files.save, {
+        storageId,
+        originalName: 'photo.jpg',
+      }),
+    ).toBe(fileId)
+  })
+
   test('saves the file without a thumbnail that cannot be used', async () => {
     const { t, admin, save, upload } = await setup()
     const other = await save('other.jpg')
