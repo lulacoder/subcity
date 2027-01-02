@@ -1,3 +1,7 @@
 allowBuilds:
   esbuild: true
   lightningcss: true
+# convex pins ws to an exact version with known vulnerabilities. Remove this
+# once convex ships ws 8.23.4 or later.
+overrides:
+  'convex>ws': ^8.23.4
